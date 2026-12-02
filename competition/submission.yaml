@@ -3,7 +3,7 @@
 schema: 1
 
 track: "ft-hf"
-partner_tracks: [modal, firecrawl, openrouter, white-circle]
+partner_tracks: [modal, firecrawl, openrouter, white-circle, lovable]
 
 title: "Qwen3-4B extracts schema-valid JSON from real web pages after offline GRPO on a verifiable reward"
 
@@ -66,8 +66,10 @@ partner:
     with per-page provenance (~420 credits). OpenRouter: gold labelling and noise
     variants with gpt-oss-20b/120b (~$0.30). White Circle: two honesty policies
     (fabricated field values, guessing missing fields) scored 4,488 completions in
-    environment halo-extraction; 173 flagged (3.9%).
-  url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/"
+    environment halo-extraction; 173 flagged (3.9%). Lovable: hosts the public project
+    showcase at https://blue-ribbon-research.lovable.app (a second, visual copy of this
+    writeup, reachable without sign-in).
+  url: "https://blue-ribbon-research.lovable.app"
   video: ""
 
 final_review: true

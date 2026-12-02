@@ -6,7 +6,7 @@
 - Model: `Qwen/Qwen3-4B-Instruct-2507` (+ LoRA `RJaat/qwen3-4b-web-extract-lora`)
 - Category: — (post-training track)
 - Reference row: — (post-training track)
-- Best-use tracks: `modal`, `firecrawl`, `openrouter`, `white-circle`
+- Best-use tracks: `modal`, `firecrawl`, `openrouter`, `white-circle`, `lovable`
 
 ## What we did
 
@@ -67,6 +67,7 @@ the repo's stdlib toolkit — no installs, no tokens.
 - Dataset: https://huggingface.co/datasets/RJaat/web-extract-v1
 - Writeup: https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/
 - Trajectories: https://huggingface.co/datasets/RJaat/halo-trajectories
+- Showcase (Lovable): https://blue-ribbon-research.lovable.app
 - X post: https://x.com/rajeshjaat__/status/2128086016754131201
 
 **Branch holding the final code:** `work`
