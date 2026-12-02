@@ -57,7 +57,7 @@ finetune:
     - "Firecrawl: web scrape (page text only)"
   eval_command: "python3 extraction/eval_extract.py --model Qwen/Qwen3-4B-Instruct-2507 --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2"
   eval_data: "extraction/data/eval_real_v2.jsonl"
-  post: ""
+  post: "https://x.com/rajeshjaat__/status/2128086016754131201"
 
 partner:
   used: >-
@@ -70,7 +70,7 @@ partner:
   url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/"
   video: ""
 
-final_review: false
+final_review: true
 
 trajectories:
   - "https://huggingface.co/datasets/RJaat/halo-trajectories"
