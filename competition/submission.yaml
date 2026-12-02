@@ -40,7 +40,8 @@ result:
   points:
     - {label: "real v1, 26 pages, 3-seed mean", baseline: 0.639, value: 0.838}
     - {label: "real v2 hard, 75 unseen-domain pages, 3-seed mean", baseline: 0.625, value: 0.778}
-    - {label: "synthetic generator, 120 items, 3-seed mean", baseline: 0.911, value: 0.991}
+    - {label: "synthetic generator (eval seed 101), 120 items, 3-seed mean", baseline: 0.911, value: 0.991}
+    - {label: "fresh items (new seed 4242), 120 items, 3-seed mean", baseline: 0.910, value: 0.991}
     - {label: "schema-valid rate, real v2 hard", baseline: 0.991, value: 1.0}
     - {label: "general-ability check, 40 items", baseline: 0.925, value: 0.925}
 
