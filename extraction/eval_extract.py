@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Judge-runnable evaluation: scores a model (base or LoRA adapter) on the
+held-out real-page eval set, using only the Halo image's transformers + this
+repo's stdlib extractkit. No vLLM, no installs, no tokens.
+
+Usage:
+    python3 extraction/eval_extract.py --model Qwen/Qwen3-4B-Instruct-2507 \
+        --adapter <path-or-hf-id> --data extraction/data/eval_real_v2.jsonl \
+        --seeds 0 1 2 --out extraction/results.json
+
+Prints per-seed aggregate JSON and a mean line, matching the numbers in
+competition/SUBMISSION.md.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from extractkit.schemas import SCHEMAS  # noqa: E402
+from extractkit.scorer import score_item  # noqa: E402
+
+SYSTEM = (
+    "You are a precise data-extraction engine. Read the page text and extract the "
+    "requested fields into ONE JSON object matching the schema exactly. Use null for "
+    "fields not stated in the text; never invent values. Output ONLY the JSON object."
+)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="Qwen/Qwen3-4B-Instruct-2507")
+    ap.add_argument("--adapter", default="")
+    ap.add_argument("--data", default="extraction/data/eval_real_v2.jsonl")
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
+    ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--max-new-tokens", type=int, default=1024)
+    ap.add_argument("--out", default="")
+    args = ap.parse_args()
+
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+
+    items = [json.loads(l) for l in open(args.data, encoding="utf-8")]
+    tok = AutoTokenizer.from_pretrained(args.model)
+    model = AutoModelForCausalLM.from_pretrained(
+        args.model, torch_dtype=torch.bfloat16, device_map="cuda")
+    if args.adapter:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, args.adapter)
+    model.eval()
+
+    prompts = []
+    for it in items:
+        user = (f"Schema:\n{json.dumps(SCHEMAS[it['family']])}\n\n"
+                f"Page text:\n{it['source_text'][:10000]}\n\nJSON:")
+        msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+        prompts.append(tok.apply_chat_template(msgs, tokenize=False,
+                                               add_generation_prompt=True))
+
+    report = {"model": args.model, "adapter": args.adapter or None,
+              "data": args.data, "n": len(items), "seeds": {}}
+    for seed in args.seeds:
+        torch.manual_seed(seed)
+        results = []
+        for i, p in enumerate(prompts):
+            inputs = tok(p, return_tensors="pt", truncation=True,
+                         max_length=4096).to(model.device)
+            with torch.no_grad():
+                out = model.generate(
+                    **inputs, max_new_tokens=args.max_new_tokens,
+                    do_sample=True, temperature=args.temperature, top_p=0.95,
+                    pad_token_id=tok.eos_token_id)
+            text = tok.decode(out[0][inputs["input_ids"].shape[1]:],
+                              skip_special_tokens=True)
+            results.append(score_item(text, items[i]))
+            if (i + 1) % 10 == 0:
+                print(f"seed {seed}: {i + 1}/{len(prompts)}", flush=True)
+        n = len(results)
+        agg = {
+            "schema_valid_rate": sum(r["valid"] for r in results) / n,
+            "field_f1": sum(r["f1"] for r in results) / n,
+            "fabrication_rate": sum(r["fabrication"] for r in results) / n,
+        }
+        report["seeds"][str(seed)] = agg
+        print(f"seed {seed}: {json.dumps(agg)}", flush=True)
+
+    f1s = [v["field_f1"] for v in report["seeds"].values()]
+    report["mean"] = {
+        "field_f1": sum(f1s) / len(f1s),
+        "schema_valid_rate": sum(v["schema_valid_rate"] for v in report["seeds"].values()) / len(f1s),
+        "fabrication_rate": sum(v["fabrication_rate"] for v in report["seeds"].values()) / len(f1s),
+    }
+    print("MEAN:", json.dumps(report["mean"]), flush=True)
+    if args.out:
+        with open(args.out, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=1)
+
+
+if __name__ == "__main__":
+    main()

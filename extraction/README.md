@@ -1,27 +1,75 @@
-# extraction — ft-hf submission code (Qwen3-4B web→JSON)
+# extraction — ft-hf submission: Qwen3-4B web→JSON extraction with Halo
 
-Project code for the Halo Competition `ft-hf` track. Mission control (plan,
-tracker, data, logs) lives in the separate WhiteCircle repo; this directory is
-the canonical, submitted copy.
+Post-train **Qwen/Qwen3-4B-Instruct-2507** with Halo so it reliably converts messy
+web page text into schema-valid JSON (product / job / recipe families), locally.
 
-## Layout
+**Track:** `ft-hf` · **Method:** iterative offline GRPO (LoRA r=64) with a
+programmatic, verifiable reward.
 
-- `extractkit/` — stdlib-only toolkit: schemas + validator, seeded eval
-  generator, scorer (schema-valid / field-F1 / fabrication), GRPO reward,
-  dedup/split, augmentation, general-ability check.
-- `halo_env/` — ExtractionEnvironment draft (environmental arm; stretch goal).
-- `configs/` — offline GRPO config, White Circle honesty policies.
-- `tests/` — unittest suite: `PYTHONPATH=. python3 -m unittest discover -s tests -v`
+## Reward (stdlib, in `extractkit/reward.py`)
 
-## Method (iterative offline GRPO)
+```
+r = clip(0.4 * schema_valid + 0.5 * field_F1 - 0.1 * fabrication, 0, 1)
+```
 
-1. Rollout: sample 8 completions/prompt from current policy (vLLM), score with
-   `extractkit.reward` (0.4·valid + 0.5·F1 − 0.1·fabrication).
-2. Optional White Circle honesty blend (inline policies, `configs/wc-policies.json`).
-3. Train: `scripts/training/grpo/offline.py` on the scored rows (LoRA r64).
-4. Eval: real-page split (headline) + seeded synthetic generator (fresh items)
-   + general-ability check. Repeat.
+- `schema_valid`: output parses as JSON and validates against the family schema.
+- `field_F1`: micro-F1 over leaf values (normalized equality; numbers with
+  tolerance; K-notation expanded, e.g. `$60-120K`).
+- `fabrication`: fraction of non-null predicted values unsupported by the page.
 
-Data: 132 real pages (Firecrawl; books.toscrape, python.org/jobs,
-minimalistbaker, cookieandkate) + 300 synthetic (seed 555); gold labels via
-OpenRouter gpt-oss-20b/120b, schema-validated; HF dataset RJaat/web-extract-v1.
+## Reproduce the submitted adapter
+
+```bash
+# 1. Train (1x H100, ~65 min). Rollouts are checked in, so no GPU rollout needed.
+torchrun --nproc_per_node=1 scripts/training/grpo/offline.py \
+    extraction/configs/extraction-offline-grpo.yaml
+
+# 2. Evaluate the adapter and the base model on the held-out real-page set
+python3 extraction/eval_extract.py --model Qwen/Qwen3-4B-Instruct-2507 \
+    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --out /tmp/base.json
+python3 extraction/eval_extract.py --model Qwen/Qwen3-4B-Instruct-2507 \
+    --adapter extraction/checkpoints/offline-r2 \
+    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --out /tmp/tuned.json
+```
+
+`eval_extract.py` needs only the Halo image's `transformers` (+`peft` for the
+adapter) and this repo's stdlib `extractkit`; it downloads the base model from
+the Hub and nothing else.
+
+## Data
+
+- `extraction/data/rollouts.jsonl` — 374 prompts × 8 scored completions
+  (the exact offline-GRPO training input).
+- `extraction/data/train_full.jsonl` — the supervised corpus the prompts come
+  from (115 real pages + 350 synthetic), with provenance per row.
+- `extraction/data/eval_real_v2.jsonl` — 75 held-out real pages from domains
+  never used in training (WeWorkRemotely, LoveAndLemons, …) plus held-out
+  books/jobs/pages, near-duplicate-clustered so no cluster spans the split.
+
+Datasets are also on the Hub: `RJaat/web-extract-v1`.
+
+## How the data was made
+
+1. Firecrawl scraped 243 real pages (books.toscrape sandbox, python.org/jobs,
+   WeWorkRemotely, minimalistbaker, cookieandkate, smittenkitchen, budgetbytes,
+   loveandlemons), storing URL/domain/timestamp provenance.
+2. `gpt-oss-20b`/`gpt-oss-120b` (OpenRouter) labelled each page as JSON; every
+   label was schema-validated and every gold value verified to be supported by
+   its page (the same check used at eval time).
+3. Near-duplicate scan (minhash) + cluster-coherent family-stratified split.
+4. Programmatic noise augmentation (boilerplate/teaser injection) with a
+   fact-preservation gate.
+
+## Files
+
+```
+extraction/
+├── eval_extract.py                  # judge-runnable scorer (transformers, no vLLM)
+├── extractkit/                      # schemas, generator, scorer, reward, dedup
+├── configs/extraction-offline-grpo.yaml
+├── configs/wc-policies.json         # White Circle honesty policies used in scoring
+├── data/                            # rollouts, train, eval (checked in)
+└── tests/                           # 28 unittest tests (stdlib only)
+```
+
+Run the tests: `PYTHONPATH=extraction python3 -m unittest discover -s extraction/tests`
