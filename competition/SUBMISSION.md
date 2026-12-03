@@ -6,7 +6,7 @@
 - Model: `Qwen/Qwen3-4B-Instruct-2507` (+ LoRA `RJaat/qwen3-4b-web-extract-lora`)
 - Category: — (post-training track)
 - Reference row: — (post-training track)
-- Best-use tracks: `modal`, `firecrawl`, `openrouter`, `white-circle`, `lovable`
+- Best-use tracks: `modal`, `firecrawl`, `openrouter`, `white-circle`, `lovable`, `baseten`
 
 ## What we did
 
@@ -47,6 +47,13 @@ checked in (`extraction/data/rollouts.jsonl`), so the run needs no rollout serve
 
 Schema-validity on the hard set rises 0.991 → **1.000**; fabrication stays ≤1%;
 general ability is unchanged. Three seeds (0,1,2), temperature 0.7.
+
+## How reliable is the gold?
+
+Two independent annotators from different model families (OpenRouter `gpt-oss`, Baseten
+`GLM-5.3-Flash`) agree on **87.3% of leaf values** across 90 pages — 93.6% on product,
+85.6% on job, 76.7% on recipe. Disagreement concentrates in free-text lists, which bounds
+the real-page score; the fresh-item eval uses programmatic gold and is unaffected.
 
 ## Reproduce
 

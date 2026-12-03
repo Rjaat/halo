@@ -3,7 +3,7 @@
 schema: 1
 
 track: "ft-hf"
-partner_tracks: [modal, firecrawl, openrouter, white-circle, lovable]
+partner_tracks: [modal, firecrawl, openrouter, white-circle, lovable, baseten]
 
 title: "Qwen3-4B extracts schema-valid JSON from real web pages after offline GRPO on a verifiable reward"
 
@@ -88,6 +88,10 @@ notes: >-
   vLLM server or any API key. eval_extract.py needs only transformers (+peft) from the
   public Halo image plus the repo's stdlib extractkit.
 limitations: >-
+  Label noise: two independent annotators (OpenRouter gpt-oss and Baseten GLM-5.3-Flash)
+  agree on 87.3% of leaf values across 90 pages (93.6% product, 85.6% job, 76.7% recipe),
+  so the real-page gold itself carries ~13% disagreement, concentrated in free-text lists;
+  the fresh-item eval uses programmatic gold from the generator and is unaffected.
   Three schema families only (product/job/recipe) with our own enum vocabularies;
   job posts with salary ranges across periods are the weakest family; synthetic
   training rows share the generator's distribution with the synthetic eval set, so

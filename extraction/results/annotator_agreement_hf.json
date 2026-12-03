@@ -1,0 +1,536 @@
+{
+ "pages_in_a": 53,
+ "pages_in_b": 90,
+ "pages_compared": 53,
+ "leaf_agreement": 0.8473,
+ "exact_page_match": 0.3774,
+ "by_family": {
+  "job": {
+   "pages": 20,
+   "leaf_agreement": 0.9,
+   "exact_page_match": 0.35
+  },
+  "product": {
+   "pages": 20,
+   "leaf_agreement": 0.85,
+   "exact_page_match": 0.5
+  },
+  "recipe": {
+   "pages": 13,
+   "leaf_agreement": 0.6923,
+   "exact_page_match": 0.2308
+  }
+ },
+ "disagreements": [
+  {
+   "url": "https://books.toscrape.com/catalogue/birdsong-a-story-in-pictures_975/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 7,
+   "diffs": [
+    {
+     "path": "$.specs.Availability",
+     "a": "None",
+     "b": "In stock (19 available)"
+    },
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "None",
+     "b": "\u00a354.64"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "None",
+     "b": "\u00a354.64"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "None",
+     "b": "\u00a30.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/libertarianism-for-beginners_982/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 10,
+   "diffs": [
+    {
+     "path": "$.specs.Availability",
+     "a": "None",
+     "b": "In stock (19 available)"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/private-paris-private-10_958/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 10,
+   "diffs": [
+    {
+     "path": "$.specs.Availability",
+     "a": "None",
+     "b": "In stock (17 available)"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/sapiens-a-brief-history-of-humankind_996/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 7,
+   "diffs": [
+    {
+     "path": "$.specs.Availability",
+     "a": "None",
+     "b": "In stock (20 available)"
+    },
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "None",
+     "b": "\u00a354.23"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "None",
+     "b": "\u00a354.23"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "None",
+     "b": "\u00a30.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/shakespeares-sonnets_989/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 6,
+   "diffs": [
+    {
+     "path": "$.specs.Availability",
+     "a": "None",
+     "b": "In stock (19 available)"
+    },
+    {
+     "path": "$.specs.Number of reviews",
+     "a": "None",
+     "b": "0"
+    },
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "None",
+     "b": "\u00a320.66"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "None",
+     "b": "\u00a320.66"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "None",
+     "b": "\u00a30.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/the-black-maria_991/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 7,
+   "diffs": [
+    {
+     "path": "$.specs.Availability",
+     "a": "None",
+     "b": "In stock (19 available)"
+    },
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "None",
+     "b": "\u00a352.15"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "None",
+     "b": "\u00a352.15"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "None",
+     "b": "\u00a30.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/the-boys-in-the-boat-nine-americans-and-their-epic-quest-for-gold-at-the-1936-berlin-olympics_992/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 10,
+   "diffs": [
+    {
+     "path": "$.specs.Availability",
+     "a": "None",
+     "b": "In stock (19 available)"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/the-four-agreements-a-practical-guide-to-personal-freedom_970/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "\u00a317.66",
+     "b": "17.66"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "\u00a317.66",
+     "b": "17.66"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "\u00a30.00",
+     "b": "0.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/this-one-summer_947/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 6,
+   "diffs": [
+    {
+     "path": "$.specs.Availability",
+     "a": "None",
+     "b": "In stock (16 available)"
+    },
+    {
+     "path": "$.specs.Number of reviews",
+     "a": "None",
+     "b": "0"
+    },
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "None",
+     "b": "19.49"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "None",
+     "b": "19.49"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "None",
+     "b": "0.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/untitled-collection-sabbath-poems-2014_953/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 6,
+   "diffs": [
+    {
+     "path": "$.specs.Availability",
+     "a": "None",
+     "b": "In stock (16 available)"
+    },
+    {
+     "path": "$.specs.Number of reviews",
+     "a": "None",
+     "b": "0"
+    },
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "None",
+     "b": "\u00a314.27"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "None",
+     "b": "\u00a314.27"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "None",
+     "b": "\u00a30.00"
+    }
+   ]
+  },
+  {
+   "url": "https://cookieandkate.com/chipotle-sauce/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 4,
+   "diffs": [
+    {
+     "path": "$.steps",
+     "a": "{'combine all of the ingredients in a [food'}",
+     "b": "{'combine all of the ingredients in a food'}"
+    }
+   ]
+  },
+  {
+   "url": "https://cookieandkate.com/panisse/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 4,
+   "diffs": [
+    {
+     "path": "$.steps",
+     "a": "{'scrape the mixture into an oiled square baker, and spread it evenly. let it co",
+     "b": "{'scrape the mixture into an oiled square baker, and spread it evenly. let it co"
+    }
+   ]
+  },
+  {
+   "url": "https://cookieandkate.com/vegetarian-chili-recipe/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 4,
+   "diffs": [
+    {
+     "path": "$.ingredients",
+     "a": "{'1 large can (28 ounces) or 2 small cans (15 ounces each) diced tomatoes** with",
+     "b": "{'1 teaspoon dried oregano', '2 ribs celery, chopped', '1 bay leaf', 'garnishes:"
+    }
+   ]
+  },
+  {
+   "url": "https://minimalistbaker.com/easy-fattoush-salad-1-bowl/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 2,
+   "diffs": [
+    {
+     "path": "$.ingredients",
+     "a": "{'2 cups chopped fresh, crunchy veggies of choice (we like 1 cup or 150 g cucumb",
+     "b": "{'extra virgin olive oil (optional)', '1 (15 oz.) can chickpeas, drained and rin"
+    },
+    {
+     "path": "$.servings",
+     "a": "None",
+     "b": "4"
+    },
+    {
+     "path": "$.steps",
+     "a": "{'salad: to a large mixing bowl or serving platter, add lettuce, chopped veggies",
+     "b": "{'best when fresh. leftovers will keep stored separately for up to 2 3 days. not"
+    }
+   ]
+  },
+  {
+   "url": "https://minimalistbaker.com/easy-vegan-corn-fritters/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 3,
+   "diffs": [
+    {
+     "path": "$.ingredients",
+     "a": "{'1/4tsp garlic powder', '1 \u00bdcups corn kernels (cut off the cob, or thawed from ",
+     "b": "{'1/4 tsp garlic powder', 'avocado oil (for cooking // or sub other neutral oil)"
+    },
+    {
+     "path": "$.steps",
+     "a": "{'prepare a baking sheet by placing a layer of paper towels on it and flipping a",
+     "b": "{'prepare a baking sheet by placing a layer of paper towels on it and flipping a"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/a-team-senior-independent-software-developer-90-170-hr",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 7,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'preference for consistent contract work over full time roles', 'senior develop",
+     "b": "{'senior developers who left large companies to pursue their craft with autonomy"
+    },
+    {
+     "path": "$.title",
+     "a": "Senior Independent Software Developer",
+     "b": "Senior Independent Software Developer ($90-$170/hr)"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/benzinga-product-manager-backend-systems",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 7,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'experience running agile software engineering projects.', '3+ years of experie",
+     "b": "{'experience running agile software engineering projects.', '3+ years of experie"
+    },
+    {
+     "path": "$.salary_period",
+     "a": "None",
+     "b": "annual"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/duckduckgo-senior-product-partnerships-manager-remote-within-usa-or-canada",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 7,
+   "diffs": [
+    {
+     "path": "$.employment_type",
+     "a": "full_time",
+     "b": "None"
+    },
+    {
+     "path": "$.requirements",
+     "a": "{'significant experience leading complex product partnerships end to end \u2014 from ",
+     "b": "{'builds trust quickly with internal teams, partners, and stakeholders; collabor"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/hr-a-la-carte-senior-word-press-woocommerce-engineer",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'conduct security reviews and implement secure coding practices, including appr",
+     "b": "set()"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/nagarro-principal-consultant-sap-service-delivery-manager",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'experience managing both onshore and offshore cross cultural teams', 'broad kn",
+     "b": "{'experience managing both onshore and offshore cross cultural teams', 'broad kn"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/prointegrate-army-combat-operations-expert",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'strong understanding of army tactics, operational procedures, and combat decis",
+     "b": "{'strong understanding of army tactics, operational procedures, and combat decis"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/ruvixx-sea-engagement-specialist-compliance-software-anti-piracy-initiatives",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 7,
+   "diffs": [
+    {
+     "path": "$.location",
+     "a": "Southeast Asia (SEA)",
+     "b": "Remote \u2013 Must be based in Southeast Asia (SEA)"
+    },
+    {
+     "path": "$.requirements",
+     "a": "{'basic to intermediate skills in ms excel or equivalents (google sheets, spss).",
+     "b": "{'tech savvy: comfortable with data management tools, crm metrics, and omni chan"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/tilt-senior-ios-engineer",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'product experimentation and analytics experience', 'a consumer product backgro",
+     "b": "{'comfortable working cross platform, with hands on experience shipping on both "
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/vultr-principal-engineer-network-software-traffic-modeling",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'proven experience designing high volu', '10+ years of software engineering exp",
+     "b": "{'10+ years of software engineering experience, including 5+ years building netw"
+    }
+   ]
+  },
+  {
+   "url": "https://www.loveandlemons.com/dinner-rolls-recipe/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 2,
+   "diffs": [
+    {
+     "path": "$.ingredients",
+     "a": "{'1 teaspoon sea salt', '5 tablespoons unsalted butter, melted', '1\u00bc cups milk',",
+     "b": "{'1 teaspoon sea salt', '1 (\u00bc ounce) package active dry yeast (2\u00bc teaspoons)', '"
+    },
+    {
+     "path": "$.steps",
+     "a": "{'knead the dough on floured surface.', 'brush with butter, serve.', 'place in g",
+     "b": "{'transfer the rolls to a greased quarter sheet pan or 9x13 inch baking dish, du"
+    },
+    {
+     "path": "$.time_minutes",
+     "a": "None",
+     "b": "175"
+    }
+   ]
+  }
+ ]
+}
