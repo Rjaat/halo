@@ -5,7 +5,7 @@ model_name_or_path: unsloth/gpt-oss-20b-BF16
 attn_implementation: flash_attention_3   # Hopper: FA4 is Blackwell-only, RL cannot use SDPA (sinks)
 
 dataset:
-- /mnt/halo/rollouts/round_t2.jsonl
+- extraction/data/rollouts_gptoss.jsonl
 test_size: 0.05
 
 loss_type: grpo
@@ -22,7 +22,7 @@ lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
 
 per_device_train_batch_size: 1
 gradient_accumulation_steps: 8
-num_train_epochs: 1.0
+num_train_epochs: 3.0
 learning_rate: 2.0e-06
 lr_scheduler_type: constant
 warmup_steps: 5
@@ -33,7 +33,7 @@ gradient_checkpointing_kwargs:
 max_prompt_length: 4096
 max_completion_length: 1024
 
-output_dir: /mnt/halo/checkpoints/offline-t2
+output_dir: extraction/checkpoints/offline-gptoss
 save_strategy: steps
 save_steps: 200
 save_total_limit: 2
