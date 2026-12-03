@@ -1,80 +1,67 @@
-# Submission — ft-hf: Qwen3-4B web→JSON extraction with Halo GRPO
+# Submission — ft-gpt-oss: gpt-oss-20b web→JSON extraction with Halo GRPO
+
+**Branch holding the final code:** `ft-gpt-oss`
 
 ## Track
 
-- Track: `ft-hf`
-- Model: `Qwen/Qwen3-4B-Instruct-2507` (+ LoRA `RJaat/qwen3-4b-web-extract-lora`)
+- Track: `ft-gpt-oss`
+- Model: `unsloth/gpt-oss-20b-BF16` (gpt-oss-20b) + LoRA `RJaat/gpt-oss-20b-web-extract-lora`
 - Category: — (post-training track)
 - Reference row: — (post-training track)
-- Best-use tracks: `modal`, `firecrawl`, `openrouter`, `white-circle`, `lovable`, `baseten`
+- Best-use tracks: `modal`
 
 ## What we did
 
-A local 4B model that turns a messy web page into schema-valid JSON for three
-families — product listings, job posts, recipes — so extraction runs privately and
-free per call instead of through a hosted API.
+Same task, prompts and dataset as our `ft-hf` entry on Qwen3-4B (disclosed deliberately);
+**different model, all-new training**. gpt-oss-20b is a strong reasoner but an unreliable
+formatter: it reasons in prose before emitting JSON and only 83.6% of its answers pass the
+schema. Halo offline GRPO on a verifiable reward fixes the format without touching its
+general ability.
 
-Base Qwen3-4B-Instruct-2507 drops list items, misreads prices buried in prose and
-invents values for fields the page never states. We post-train it with Halo offline
-GRPO on a programmatic, verifiable reward:
+Reward: `0.4·schema_valid + 0.5·field_F1 − 0.1·fabrication`.
 
-```
-r = clip(0.4 * schema_valid + 0.5 * field_F1 - 0.1 * fabrication, 0, 1)
-```
+## Two engineering notes
 
-- `schema_valid` — the first balanced JSON object parses and passes the family schema.
-- `field_F1` — micro-F1 over leaf values, with money/K-notation normalisation.
-- `fabrication` — fraction of non-null values with no support in the page text.
+1. **Hopper instead of Blackwell.** Halo's gpt-oss GRPO configs pin `flash_attention_4`
+   (Blackwell only), and RL cannot fall back to SDPA because that drops the attention
+   **sinks** the model needs. `flash_attention_3` makes it run on an H100. Verified with a
+   20-step gate and then the full run, `ep_size=1`, single GPU.
+2. **Attention-only LoRA** (`q,k,v,o`). Halo's default list also adapts
+   `mlp.experts.{gate,up,down}_proj`, and vLLM refuses to load expert LoRA weights.
+   Attention-only keeps the adapter loadable by vLLM and by PEFT.
 
-**Data**: 115 real pages scraped with Firecrawl from seven sites (marketplace sandbox,
-job boards, recipe blogs), labelled by `gpt-oss-20b/120b` through OpenRouter and
-verified value-by-value against each page, plus 350 synthetic rows from a seeded
-generator; near-duplicate clusters are kept whole and the split is family-stratified,
-so no cluster spans train and eval. The eval set contains domains the model never
-trains on (WeWorkRemotely, Love & Lemons, Smitten Kitchen).
+## Result (3 seeds, temperature 0.7, 2048 new tokens)
 
-**Training**: LoRA r=64, 3 epochs, lr 2e-6, 1× H100, ~65 minutes. Rollouts are
-checked in (`extraction/data/rollouts.jsonl`), so the run needs no rollout server.
+| Eval set | Metric | Base | Tuned |
+|---|---|---|---|
+| real v2 hard (75 pages, unseen domains) | field-F1 | 0.652 | **0.704** |
+| real v2 hard | schema-valid | 0.836 | **0.876** |
+| real v1 (26 pages) | field-F1 | 0.592 | **0.657** |
+| fresh items (seed 4242, 120 items) | field-F1 | 0.880 | **0.908** |
+| general ability (40 items) | overall | 0.675 | **0.700** |
 
-## Result
-
-| Eval set | Base F1 | Tuned F1 |
-|---|---|---|
-| real v1 (26 pages) | 0.639 | **0.838** |
-| **real v2 hard (75 pages, unseen domains)** | **0.625** | **0.778** |
-| synthetic generator (120 items) | 0.911 | **0.991** |
-| general-ability check (40 items) | 0.925 | 0.925 |
-
-Schema-validity on the hard set rises 0.991 → **1.000**; fabrication stays ≤1%;
-general ability is unchanged. Three seeds (0,1,2), temperature 0.7.
-
-## How reliable is the gold?
-
-Two independent annotators from different model families (OpenRouter `gpt-oss`, Baseten
-`GLM-5.3-Flash`) agree on **87.3% of leaf values** across 90 pages — 93.6% on product,
-85.6% on job, 76.7% on recipe. Disagreement concentrates in free-text lists, which bounds
-the real-page score; the fresh-item eval uses programmatic gold and is unaffected.
+No regression in general ability; math improved 0.8 → 0.9.
 
 ## Reproduce
 
 ```bash
 torchrun --nproc_per_node=1 scripts/training/grpo/offline.py \
-    extraction/configs/extraction-offline-grpo.yaml
+    extraction/configs/track2-grpo.yaml
 
-python3 extraction/eval_extract.py --model Qwen/Qwen3-4B-Instruct-2507 \
-    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2
+python3 extraction/eval_extract.py --model unsloth/gpt-oss-20b-BF16 \
+    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --max-new-tokens 2048
+python3 extraction/eval_extract.py --model unsloth/gpt-oss-20b-BF16 \
+    --adapter RJaat/gpt-oss-20b-web-extract-lora \
+    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --max-new-tokens 2048
 ```
 
-`eval_extract.py` uses only `transformers` (+`peft`) from the public Halo image and
-the repo's stdlib toolkit — no installs, no tokens.
+Rollouts are checked in (`extraction/data/rollouts_gptoss.jsonl`); no rollout server or
+API key needed.
 
 ## Public artifacts
 
-- Model: https://huggingface.co/RJaat/qwen3-4b-web-extract-lora
-- Dataset: https://huggingface.co/datasets/RJaat/web-extract-v1
-- Writeup: https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/
+- Model: https://huggingface.co/RJaat/gpt-oss-20b-web-extract-lora
+- Dataset (shared with the ft-hf entry): https://huggingface.co/datasets/RJaat/web-extract-v1
+- Writeup: https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/gpt-oss.html
 - Trajectories: https://huggingface.co/datasets/RJaat/halo-trajectories
-- Showcase (Lovable): https://blue-ribbon-research.lovable.app
-- X post: https://x.com/rajeshjaat__/status/2128086016754131201
-
-**Branch holding the final code:** `work`
+- X post: PLACEHOLDER_X_POST
