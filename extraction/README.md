@@ -1,75 +1,81 @@
-# extraction — ft-hf submission: Qwen3-4B web→JSON extraction with Halo
+# `extraction/` — web→JSON extraction with Halo
 
-Post-train **Qwen/Qwen3-4B-Instruct-2507** with Halo so it reliably converts messy
-web page text into schema-valid JSON (product / job / recipe families), locally.
+Post-train a small model with **Halo** so it turns messy web page text into
+**schema-valid JSON** for three families: `product`, `job`, `recipe` — running locally,
+no per-call API.
 
-**Track:** `ft-hf` · **Method:** iterative offline GRPO (LoRA r=64) with a
-programmatic, verifiable reward.
+This directory holds the toolkit and the artifacts for the entry in **this branch**.
+The manifest and the one-page description are in `competition/`:
 
-## Reward (stdlib, in `extractkit/reward.py`)
+| Branch | Entry | Model | Config |
+|---|---|---|---|
+| `work` | `ft-hf` | Qwen3-4B-Instruct-2507 | `configs/extraction-offline-grpo.yaml` |
+| `ft-gpt-oss` | `ft-gpt-oss` | gpt-oss-20b (BF16) | `configs/track2-grpo.yaml` |
+
+`competition/submission.yaml` in the branch you are reading is authoritative for which
+entry this is.
+
+## Reward (stdlib, `extractkit/reward.py`)
 
 ```
 r = clip(0.4 * schema_valid + 0.5 * field_F1 - 0.1 * fabrication, 0, 1)
 ```
 
-- `schema_valid`: output parses as JSON and validates against the family schema.
-- `field_F1`: micro-F1 over leaf values (normalized equality; numbers with
-  tolerance; K-notation expanded, e.g. `$60-120K`).
-- `fabrication`: fraction of non-null predicted values unsupported by the page.
+- `schema_valid` — the first balanced JSON object parses and validates against the
+  family schema.
+- `field_F1` — micro-F1 over leaf values; money and K-notation normalised
+  (`$1,299.00`, `1.299,00 €`, `$60-120K` → 60000/120000), enums matched by phrase
+  (`In stock` → `in_stock`, `per hour` → `hourly`).
+- `fabrication` — share of non-null predicted values with no support in the page.
 
-## Reproduce the submitted adapter
-
-```bash
-# 1. Train (1x H100, ~65 min). Rollouts are checked in, so no GPU rollout needed.
-torchrun --nproc_per_node=1 scripts/training/grpo/offline.py \
-    extraction/configs/extraction-offline-grpo.yaml
-
-# 2. Evaluate the adapter and the base model on the held-out real-page set
-python3 extraction/eval_extract.py --model Qwen/Qwen3-4B-Instruct-2507 \
-    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --out /tmp/base.json
-python3 extraction/eval_extract.py --model Qwen/Qwen3-4B-Instruct-2507 \
-    --adapter extraction/checkpoints/offline-r2 \
-    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --out /tmp/tuned.json
-```
-
-`eval_extract.py` needs only the Halo image's `transformers` (+`peft` for the
-adapter) and this repo's stdlib `extractkit`; it downloads the base model from
-the Hub and nothing else.
-
-## Data
-
-- `extraction/data/rollouts.jsonl` — 374 prompts × 8 scored completions
-  (the exact offline-GRPO training input).
-- `extraction/data/train_full.jsonl` — the supervised corpus the prompts come
-  from (115 real pages + 350 synthetic), with provenance per row.
-- `extraction/data/eval_real_v2.jsonl` — 75 held-out real pages from domains
-  never used in training (WeWorkRemotely, LoveAndLemons, …) plus held-out
-  books/jobs/pages, near-duplicate-clustered so no cluster spans the split.
-
-Datasets are also on the Hub: `RJaat/web-extract-v1`.
-
-## How the data was made
-
-1. Firecrawl scraped 243 real pages (books.toscrape sandbox, python.org/jobs,
-   WeWorkRemotely, minimalistbaker, cookieandkate, smittenkitchen, budgetbytes,
-   loveandlemons), storing URL/domain/timestamp provenance.
-2. `gpt-oss-20b`/`gpt-oss-120b` (OpenRouter) labelled each page as JSON; every
-   label was schema-validated and every gold value verified to be supported by
-   its page (the same check used at eval time).
-3. Near-duplicate scan (minhash) + cluster-coherent family-stratified split.
-4. Programmatic noise augmentation (boilerplate/teaser injection) with a
-   fact-preservation gate.
-
-## Files
+## Layout
 
 ```
 extraction/
-├── eval_extract.py                  # judge-runnable scorer (transformers, no vLLM)
-├── extractkit/                      # schemas, generator, scorer, reward, dedup
-├── configs/extraction-offline-grpo.yaml
-├── configs/wc-policies.json         # White Circle honesty policies used in scoring
-├── data/                            # rollouts, train, eval (checked in)
-└── tests/                           # 28 unittest tests (stdlib only)
+├── eval_extract.py              # judge-runnable scorer: transformers + PEFT, no vLLM
+├── extractkit/                  # schemas, generator, scorer, reward, dedup, augment
+├── configs/                     # offline-GRPO config for this entry + WC policies
+├── data/                        # rollouts, train, eval (checked in)
+└── tests/                       # 28 unittest tests, stdlib only
 ```
 
-Run the tests: `PYTHONPATH=extraction python3 -m unittest discover -s extraction/tests`
+## Train
+
+```bash
+# ft-hf (Qwen3-4B)
+torchrun --nproc_per_node=1 scripts/training/grpo/offline.py \
+    extraction/configs/extraction-offline-grpo.yaml
+
+# ft-gpt-oss (gpt-oss-20b, Hopper: flash_attention_3)
+torchrun --nproc_per_node=1 scripts/training/grpo/offline.py \
+    extraction/configs/track2-grpo.yaml
+```
+
+Rollouts are checked in (`data/rollouts.jsonl`, `data/rollouts_gptoss.jsonl`), so no
+rollout server and no API key are needed.
+
+## Evaluate
+
+```bash
+# base
+python3 extraction/eval_extract.py --model <base model> \
+    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2
+
+# tuned
+python3 extraction/eval_extract.py --model <base model> \
+    --adapter <adapter repo> --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2
+```
+
+`eval_extract.py` needs only `transformers` (+`peft`) from the public Halo image and this
+directory's stdlib toolkit.
+
+## Tests
+
+```bash
+PYTHONPATH=extraction python3 -m unittest discover -s extraction/tests
+```
+
+Both entries share the task, dataset and evaluation harness; the models and all training
+runs are separate. Data construction (Firecrawl scraping, OpenRouter labelling, White
+Circle honesty scoring, the annotator-agreement study) is documented once, in the
+`ft-hf` writeup.
