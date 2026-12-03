@@ -81,7 +81,7 @@ writeup: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/"
 
 artifacts: []
 agents:
-  - {name: "OpenCode", model: "deepseek/deepseek-v4.1-flash-1017"}
+  - {name: "OpenCode", model: "deepseek-v4-1-flash-1017 (Mistral)"}
 notes: >-
   Iterative offline GRPO: rollouts are scored offline by a stdlib reward, so the
   training command reproduces the adapter from the checked-in rollouts.jsonl without a
