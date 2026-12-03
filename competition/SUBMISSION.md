@@ -64,4 +64,4 @@ API key needed.
 - Dataset (shared with the ft-hf entry): https://huggingface.co/datasets/RJaat/web-extract-v1
 - Writeup: https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/gpt-oss.html
 - Trajectories: https://huggingface.co/datasets/RJaat/halo-trajectories
-- X post: PLACEHOLDER_X_POST
+- X post: https://x.com/rajeshjaat__/status/2128411963445456948

@@ -57,7 +57,7 @@ finetune:
     - "Firecrawl: web scrape (page text only)"
   eval_command: "python3 extraction/eval_extract.py --model unsloth/gpt-oss-20b-BF16 --adapter RJaat/gpt-oss-20b-web-extract-lora --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --max-new-tokens 2048"
   eval_data: "extraction/data/eval_real_v2.jsonl"
-  post: "PLACEHOLDER_X_POST"
+  post: "https://x.com/rajeshjaat__/status/2128411963445456948"
 
 partner:
   used: >-
@@ -68,7 +68,7 @@ partner:
   url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/gpt-oss.html"
   video: ""
 
-final_review: false
+final_review: true
 
 trajectories:
   - "https://huggingface.co/datasets/RJaat/halo-trajectories"
