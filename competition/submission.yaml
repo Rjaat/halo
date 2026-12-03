@@ -77,7 +77,7 @@ writeup: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/gpt-oss.htm
 
 artifacts: []
 agents:
-  - {name: "OpenCode", model: "deepseek/deepseek-v4.1-flash-1017"}
+  - {name: "OpenCode", model: "deepseek-v4-1-flash-1017 (Mistral)"}
 notes: >-
   Second entry from the same team: same task, prompts and dataset as the ft-hf entry
   (branch work), different model and all-new training. Rollouts are checked in
