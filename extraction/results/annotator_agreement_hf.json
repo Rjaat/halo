@@ -1,9 +1,9 @@
 {
- "pages_in_a": 53,
+ "pages_in_a": 57,
  "pages_in_b": 90,
- "pages_compared": 53,
- "leaf_agreement": 0.8473,
- "exact_page_match": 0.3774,
+ "pages_compared": 57,
+ "leaf_agreement": 0.8412,
+ "exact_page_match": 0.3684,
  "by_family": {
   "job": {
    "pages": 20,
@@ -16,9 +16,9 @@
    "exact_page_match": 0.5
   },
   "recipe": {
-   "pages": 13,
-   "leaf_agreement": 0.6923,
-   "exact_page_match": 0.2308
+   "pages": 17,
+   "leaf_agreement": 0.6941,
+   "exact_page_match": 0.2353
   }
  },
  "disagreements": [
@@ -301,7 +301,7 @@
     {
      "path": "$.steps",
      "a": "{'scrape the mixture into an oiled square baker, and spread it evenly. let it co",
-     "b": "{'scrape the mixture into an oiled square baker, and spread it evenly. let it co"
+     "b": "{'use a sharp knife to cut the panisses into fry like shapes. then fry or bake t"
     }
    ]
   },
@@ -314,8 +314,8 @@
    "diffs": [
     {
      "path": "$.ingredients",
-     "a": "{'1 large can (28 ounces) or 2 small cans (15 ounces each) diced tomatoes** with",
-     "b": "{'1 teaspoon dried oregano', '2 ribs celery, chopped', '1 bay leaf', 'garnishes:"
+     "a": "{'4 cloves garlic, pressed or minced', '2 medium carrots, chopped', 'garnishes: ",
+     "b": "{'4 cloves garlic, pressed or minced', '2 medium carrots, chopped', '1 \u00bd teaspoo"
     }
    ]
   },
@@ -328,8 +328,8 @@
    "diffs": [
     {
      "path": "$.ingredients",
-     "a": "{'2 cups chopped fresh, crunchy veggies of choice (we like 1 cup or 150 g cucumb",
-     "b": "{'extra virgin olive oil (optional)', '1 (15 oz.) can chickpeas, drained and rin"
+     "a": "{'3 cups chopped romaine lettuce (or other crunchy, neutral flavored greens // 1",
+     "b": "{'1 (15 oz.) can chickpeas, drained and rinsed (optional)', 'extra virgin olive "
     },
     {
      "path": "$.servings",
@@ -339,7 +339,7 @@
     {
      "path": "$.steps",
      "a": "{'salad: to a large mixing bowl or serving platter, add lettuce, chopped veggies",
-     "b": "{'best when fresh. leftovers will keep stored separately for up to 2 3 days. not"
+     "b": "{'salad: to a large mixing bowl or serving platter, add lettuce, chopped veggies"
     }
    ]
   },
@@ -352,12 +352,12 @@
    "diffs": [
     {
      "path": "$.ingredients",
-     "a": "{'1/4tsp garlic powder', '1 \u00bdcups corn kernels (cut off the cob, or thawed from ",
-     "b": "{'1/4 tsp garlic powder', 'avocado oil (for cooking // or sub other neutral oil)"
+     "a": "{'go to guacamole (optional)', 'creamy cashew jalape\u00f1o sauce (optional)', 'easy ",
+     "b": "{'1/2 cup dairy free milk (we used homemade cashew milk // any neutral flavored,"
     },
     {
      "path": "$.steps",
-     "a": "{'prepare a baking sheet by placing a layer of paper towels on it and flipping a",
+     "a": "{'after 5 minutes, add the nutritional yeast, baking powder, sea salt, and garli",
      "b": "{'prepare a baking sheet by placing a layer of paper towels on it and flipping a"
     }
    ]
@@ -371,8 +371,8 @@
    "diffs": [
     {
      "path": "$.requirements",
-     "a": "{'preference for consistent contract work over full time roles', 'senior develop",
-     "b": "{'senior developers who left large companies to pursue their craft with autonomy"
+     "a": "{'senior developers who left large companies to pursue autonomy', 'independent w",
+     "b": "{'independent workers, full time employees exploring client work, bootstrapping "
     },
     {
      "path": "$.title",
@@ -390,8 +390,8 @@
    "diffs": [
     {
      "path": "$.requirements",
-     "a": "{'experience running agile software engineering projects.', '3+ years of experie",
-     "b": "{'experience running agile software engineering projects.', '3+ years of experie"
+     "a": "{'3+ years of experience in project management, ideally in software engineering ",
+     "b": "{'3+ years of experience in project management, ideally in software engineering "
     },
     {
      "path": "$.salary_period",
@@ -414,7 +414,7 @@
     },
     {
      "path": "$.requirements",
-     "a": "{'significant experience leading complex product partnerships end to end \u2014 from ",
+     "a": "{'located in us or canada.', '8+ years of strategic partnerships experience.', '",
      "b": "{'builds trust quickly with internal teams, partners, and stakeholders; collabor"
     }
    ]
@@ -428,7 +428,7 @@
    "diffs": [
     {
      "path": "$.requirements",
-     "a": "{'conduct security reviews and implement secure coding practices, including appr",
+     "a": "{'evaluate third party plugins for security, compatibility, maintenance, and ope",
      "b": "set()"
     }
    ]
@@ -442,8 +442,8 @@
    "diffs": [
     {
      "path": "$.requirements",
-     "a": "{'experience managing both onshore and offshore cross cultural teams', 'broad kn",
-     "b": "{'experience managing both onshore and offshore cross cultural teams', 'broad kn"
+     "a": "{'broad knowledge of sap integration and infrastructure, including cloud deploym",
+     "b": "{'broad knowledge of sap integration and infrastructure, including cloud deploym"
     }
    ]
   },
@@ -456,8 +456,8 @@
    "diffs": [
     {
      "path": "$.requirements",
-     "a": "{'strong understanding of army tactics, operational procedures, and combat decis",
-     "b": "{'strong understanding of army tactics, operational procedures, and combat decis"
+     "a": "{'hands on experience in tactical operations, mission planning, or weapons emplo",
+     "b": "{'hands on experience in tactical operations, mission planning, or weapons emplo"
     }
    ]
   },
@@ -475,7 +475,7 @@
     },
     {
      "path": "$.requirements",
-     "a": "{'basic to intermediate skills in ms excel or equivalents (google sheets, spss).",
+     "a": "{'1+ years in sales, account management, or legal (sales exposure is key; softwa",
      "b": "{'tech savvy: comfortable with data management tools, crm metrics, and omni chan"
     }
    ]
@@ -489,7 +489,7 @@
    "diffs": [
     {
      "path": "$.requirements",
-     "a": "{'product experimentation and analytics experience', 'a consumer product backgro",
+     "a": "{'a consumer product background is non negotiable', 'product experimentation and",
      "b": "{'comfortable working cross platform, with hands on experience shipping on both "
     }
    ]
@@ -503,7 +503,7 @@
    "diffs": [
     {
      "path": "$.requirements",
-     "a": "{'proven experience designing high volu', '10+ years of software engineering exp",
+     "a": "{'10+ years of software engineering experience, including 5+ years building netw",
      "b": "{'10+ years of software engineering experience, including 5+ years building netw"
     }
    ]
@@ -517,13 +517,13 @@
    "diffs": [
     {
      "path": "$.ingredients",
-     "a": "{'1 teaspoon sea salt', '5 tablespoons unsalted butter, melted', '1\u00bc cups milk',",
-     "b": "{'1 teaspoon sea salt', '1 (\u00bc ounce) package active dry yeast (2\u00bc teaspoons)', '"
+     "a": "{'1\u00bc cups milk', '1 teaspoon sea salt', '1 (\u00bc ounce) package active dry yeast, 2",
+     "b": "{'olive oil, for brushing', '1 (\u00bc ounce) package active dry yeast (2\u00bc teaspoons)"
     },
     {
      "path": "$.steps",
-     "a": "{'knead the dough on floured surface.', 'brush with butter, serve.', 'place in g",
-     "b": "{'transfer the rolls to a greased quarter sheet pan or 9x13 inch baking dish, du"
+     "a": "{'brush with butter, serve.', 'place in greased pan, let rise again 1 hour.', 's",
+     "b": "{'transfer the dough to a floured work surface and knead a few times to form it "
     },
     {
      "path": "$.time_minutes",
