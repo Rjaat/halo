@@ -59,4 +59,4 @@ Rollouts are checked in (`extraction/data/rollouts_nemotron.jsonl`).
 - Dataset (shared): https://huggingface.co/datasets/RJaat/web-extract-v1
 - Writeup: https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/nemotron.html
 - Trajectories: https://huggingface.co/datasets/RJaat/halo-trajectories
-- X post: PLACEHOLDER_X_POST
+- X post: https://x.com/rajeshjaat__/status/2128769161153368460

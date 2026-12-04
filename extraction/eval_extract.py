@@ -38,6 +38,7 @@ def main() -> None:
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--max-new-tokens", type=int, default=1024)
+    ap.add_argument("--batch", type=int, default=1, help="generation batch (left-padded)")
     ap.add_argument("--no-thinking", action="store_true",
                     help="render the chat template with enable_thinking=False (reasoning models)")
     ap.add_argument("--out", default="")
@@ -48,6 +49,10 @@ def main() -> None:
 
     items = [json.loads(l) for l in open(args.data, encoding="utf-8")]
     tok = AutoTokenizer.from_pretrained(args.model)
+    if args.batch > 1:
+        tok.padding_side = "left"
+        if tok.pad_token is None:
+            tok.pad_token = tok.eos_token
     model = AutoModelForCausalLM.from_pretrained(
         args.model, torch_dtype=torch.bfloat16, device_map="cuda")
     if args.adapter:
@@ -69,19 +74,22 @@ def main() -> None:
     for seed in args.seeds:
         torch.manual_seed(seed)
         results = []
-        for i, p in enumerate(prompts):
-            inputs = tok(p, return_tensors="pt", truncation=True,
-                         max_length=4096).to(model.device)
+        for i in range(0, len(prompts), args.batch):
+            chunk = prompts[i:i + args.batch]
+            enc = tok(chunk, return_tensors="pt", padding=args.batch > 1,
+                      truncation=True, max_length=4096).to(model.device)
             with torch.no_grad():
                 out = model.generate(
-                    **inputs, max_new_tokens=args.max_new_tokens,
+                    **enc, max_new_tokens=args.max_new_tokens,
                     do_sample=True, temperature=args.temperature, top_p=0.95,
-                    pad_token_id=tok.eos_token_id)
-            text = tok.decode(out[0][inputs["input_ids"].shape[1]:],
-                              skip_special_tokens=True)
-            results.append(score_item(text, items[i]))
-            if (i + 1) % 10 == 0:
-                print(f"seed {seed}: {i + 1}/{len(prompts)}", flush=True)
+                    pad_token_id=tok.pad_token_id or tok.eos_token_id)
+            new = out[:, enc["input_ids"].shape[1]:]
+            for text, it in zip(tok.batch_decode(new, skip_special_tokens=True),
+                                items[i:i + args.batch]):
+                results.append(score_item(text, it))
+            done = min(i + args.batch, len(prompts))
+            if done % 10 == 0 or done == len(prompts):
+                print(f"seed {seed}: {done}/{len(prompts)}", flush=True)
         n = len(results)
         agg = {
             "schema_valid_rate": sum(r["valid"] for r in results) / n,

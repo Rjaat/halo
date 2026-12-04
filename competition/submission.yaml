@@ -55,7 +55,7 @@ finetune:
     - "Firecrawl: web scrape (page text only)"
   eval_command: "python3 extraction/eval_extract.py --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --adapter RJaat/nemotron-3.5-lightning-web-extract-lora --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --no-thinking --batch 4"
   eval_data: "extraction/data/eval_real_v2.jsonl"
-  post: "PLACEHOLDER_X_POST"
+  post: "https://x.com/rajeshjaat__/status/2128769161153368460"
 
 partner:
   used: >-
@@ -65,7 +65,7 @@ partner:
   url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/nemotron.html"
   video: ""
 
-final_review: false
+final_review: true
 
 trajectories:
   - "https://huggingface.co/datasets/RJaat/halo-trajectories"
