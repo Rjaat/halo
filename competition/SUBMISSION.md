@@ -1,67 +1,62 @@
-# Submission — ft-gpt-oss: gpt-oss-20b web→JSON extraction with Halo GRPO
+# Submission — ft-nemotron: Nemotron 3.5 Lightning web→JSON with Halo GRPO
 
-**Branch holding the final code:** `ft-gpt-oss`
+**Branch holding the final code:** `ft-nemotron`
 
 ## Track
 
-- Track: `ft-gpt-oss`
-- Model: `unsloth/gpt-oss-20b-BF16` (gpt-oss-20b) + LoRA `RJaat/gpt-oss-20b-web-extract-lora`
+- Track: `ft-nemotron`
+- Model: `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` + LoRA `RJaat/nemotron-3.5-lightning-web-extract-lora`
 - Category: — (post-training track)
 - Reference row: — (post-training track)
 - Best-use tracks: `modal`
 
 ## What we did
 
-Same task, prompts and dataset as our `ft-hf` entry on Qwen3-4B (disclosed deliberately);
-**different model, all-new training**. gpt-oss-20b is a strong reasoner but an unreliable
-formatter: it reasons in prose before emitting JSON and only 83.6% of its answers pass the
-schema. Halo offline GRPO on a verifiable reward fixes the format without touching its
-general ability.
+Third entry from this team: same task, prompts and dataset as `ft-hf` and `ft-gpt-oss`
+(disclosed), with a new model and all-new training. Nemotron 3.5 Lightning is strong on clean
+synthetic pages (0.970 F1) but weaker on real unseen-domain pages (0.654); Halo offline GRPO
+closes part of that gap while keeping the model local.
 
-Reward: `0.4·schema_valid + 0.5·field_F1 − 0.1·fabrication`.
+## Two findings that decided the track
 
-## Two engineering notes
+1. **Thinking off.** With `enable_thinking: true` the model spends the budget on a reasoning
+   trace and never emits JSON — reward **0.013**. Rendered with `enable_thinking: false`:
+   reward **0.78**. The template is shipped in `extraction/configs/nemotron-nothink.jinja`.
+2. **Attention-only LoRA.** Halo's default targets also adapt MoE experts and save a
+   `LORA_WITH_EP_EXPERT_LORA` adapter that **stock PEFT cannot load**. `q,k,v,o` only gives a
+   standard 15 MB `LORA` adapter that PEFT and vLLM both load.
 
-1. **Hopper instead of Blackwell.** Halo's gpt-oss GRPO configs pin `flash_attention_4`
-   (Blackwell only), and RL cannot fall back to SDPA because that drops the attention
-   **sinks** the model needs. `flash_attention_3` makes it run on an H100. Verified with a
-   20-step gate and then the full run, `ep_size=1`, single GPU.
-2. **Attention-only LoRA** (`q,k,v,o`). Halo's default list also adapts
-   `mlp.experts.{gate,up,down}_proj`, and vLLM refuses to load expert LoRA weights.
-   Attention-only keeps the adapter loadable by vLLM and by PEFT.
+## Result (75 held-out real pages, 3 seeds)
 
-## Result (3 seeds, temperature 0.7, 2048 new tokens)
+| Metric | Base | Tuned |
+|---|---|---|
+| field-F1 | 0.654 | **0.695** |
+| schema-valid | 0.751 | 0.707 |
+| fabrication | 0.024 | 0.030 |
+| fresh items (seed 4242, 1 seed) | 0.970 | **0.984** |
 
-| Eval set | Metric | Base | Tuned |
-|---|---|---|---|
-| real v2 hard (75 pages, unseen domains) | field-F1 | 0.652 | **0.704** |
-| real v2 hard | schema-valid | 0.836 | **0.876** |
-| real v1 (26 pages) | field-F1 | 0.592 | **0.657** |
-| fresh items (seed 4242, 120 items) | field-F1 | 0.880 | **0.908** |
-| general ability (40 items) | overall | 0.675 | **0.700** |
-
-No regression in general ability; math improved 0.8 → 0.9.
+Every tuned seed beats every base seed on F1 (0.692/0.685/0.708 vs 0.643/0.664/0.653).
+The schema-validity dip is real and reported.
 
 ## Reproduce
 
 ```bash
-torchrun --nproc_per_node=1 scripts/training/grpo/offline.py \
-    extraction/configs/track2-grpo.yaml
+torchrun --nproc_per_node=2 scripts/training/grpo/offline.py \
+    extraction/configs/nemotron-grpo.yaml
 
-python3 extraction/eval_extract.py --model unsloth/gpt-oss-20b-BF16 \
-    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --max-new-tokens 2048
-python3 extraction/eval_extract.py --model unsloth/gpt-oss-20b-BF16 \
-    --adapter RJaat/gpt-oss-20b-web-extract-lora \
-    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --max-new-tokens 2048
+python3 extraction/eval_extract.py --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
+    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --no-thinking --batch 4
+python3 extraction/eval_extract.py --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
+    --adapter RJaat/nemotron-3.5-lightning-web-extract-lora \
+    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --no-thinking --batch 4
 ```
 
-Rollouts are checked in (`extraction/data/rollouts_gptoss.jsonl`); no rollout server or
-API key needed.
+Rollouts are checked in (`extraction/data/rollouts_nemotron.jsonl`).
 
 ## Public artifacts
 
-- Model: https://huggingface.co/RJaat/gpt-oss-20b-web-extract-lora
-- Dataset (shared with the ft-hf entry): https://huggingface.co/datasets/RJaat/web-extract-v1
-- Writeup: https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/gpt-oss.html
+- Model: https://huggingface.co/RJaat/nemotron-3.5-lightning-web-extract-lora
+- Dataset (shared): https://huggingface.co/datasets/RJaat/web-extract-v1
+- Writeup: https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/nemotron.html
 - Trajectories: https://huggingface.co/datasets/RJaat/halo-trajectories
-- X post: https://x.com/rajeshjaat__/status/2128411963445456948
+- X post: PLACEHOLDER_X_POST

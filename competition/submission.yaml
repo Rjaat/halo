@@ -1,94 +1,92 @@
-# Halo Competition submission — ft-gpt-oss: gpt-oss-20b web→JSON extraction
-# Second entry from the same team. The ft-hf entry (Qwen3-4B) lives on branch "work";
-# this file and SUBMISSION.md describe the ft-gpt-oss entry on branch "ft-gpt-oss".
+# Halo Competition submission — ft-nemotron: Nemotron 3.5 Lightning web→JSON
+# Third entry from this team; the other two live on branches "work" (ft-hf) and "ft-gpt-oss".
 
 schema: 1
 
-track: "ft-gpt-oss"
+track: "ft-nemotron"
 partner_tracks: [modal]
 
-title: "gpt-oss-20b turns messy web pages into schema-valid JSON after Halo offline GRPO"
+title: "Nemotron 3.5 Lightning extracts schema-valid JSON from real web pages after Halo offline GRPO at EP2"
 
 description: >-
-  Post-trained gpt-oss-20b (BF16) with Halo offline GRPO, 3 epochs on 160 prompts x 8
-  sampled completions scored by a programmatic reward
-  (0.4*schema-valid + 0.5*field-F1 - 0.1*fabrication). Same task and dataset as our
-  ft-hf entry on Qwen3-4B -- disclosed deliberately -- but a different model and
-  entirely new training runs. Field-F1 on 75 held-out pages from domains never trained
-  on rises from 0.652 to 0.704, schema-validity from 0.836 to 0.876, fresh-item F1 from
-  0.880 to 0.908, and the 40-item general-ability check improves from 0.675 to 0.700
-  rather than degrading. The adapter is attention-only LoRA so it loads in both vLLM and
-  PEFT; on Hopper the run uses flash_attention_3 because FA4 is Blackwell-only and RL
-  cannot use SDPA (it drops this family's attention sinks).
+  Post-trained nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 with Halo offline GRPO
+  (attention-only LoRA r=64) on 160 prompts x 8 scored completions, at expert parallelism 2
+  on two H100s. Same task and dataset as our ft-hf and ft-gpt-oss entries -- disclosed -- with
+  a new model and all-new training. Field-F1 on 75 held-out pages from domains never trained
+  on rises from 0.654 to 0.695 (+0.041, three seeds; every tuned seed beats every base seed)
+  and fresh-item F1 from 0.970 to 0.984, while schema-validity falls from 0.751 to 0.707 --
+  reported rather than hidden. Two findings made the track work: the model must be rendered
+  with enable_thinking=false (otherwise it spends the budget on a reasoning trace and scores
+  0.013), and LoRA must be attention-only because Halo's expert targets save a
+  LORA_WITH_EP_EXPERT_LORA adapter that stock PEFT cannot load.
 
 base_commit: "cd5d8f79058feb1b85a57632cd79c3ebd96d9c00"
 
 run:
-  command: "torchrun --nproc_per_node=1 scripts/training/grpo/offline.py extraction/configs/track2-grpo.yaml"
-  config: "extraction/configs/track2-grpo.yaml"
-  gpus: 1
+  command: "torchrun --nproc_per_node=2 scripts/training/grpo/offline.py extraction/configs/nemotron-grpo.yaml"
+  config: "extraction/configs/nemotron-grpo.yaml"
+  gpus: 2
   hardware: "H100"
-  minutes: 16
+  minutes: 17
 
 result:
   metric: "field F1 on held-out real pages from domains never trained on"
   unit: "F1"
-  baseline: 0.652
-  value: 0.704
+  baseline: 0.654
+  value: 0.695
   repeats: 3
   seed: 0
-  conditions: "temperature 0.7, top_p 0.95, max_new_tokens 2048 (the model reasons before answering; 1024 truncated both sides); three seeds (0,1,2); LoRA r=64 alpha=128 attention-only; base unsloth/gpt-oss-20b-BF16; 75 held-out pages"
+  conditions: "temperature 0.7, top_p 0.95, thinking off (enable_thinking=false), up to 768 new tokens; three seeds (0,1,2) on 75 held-out pages; EP2 on 2x H100; attention-only LoRA r=64 alpha=128"
   points:
-    - {label: "real v2 hard, 75 unseen-domain pages, 3-seed mean", baseline: 0.652, value: 0.704}
-    - {label: "schema-valid rate, real v2 hard", baseline: 0.836, value: 0.876}
-    - {label: "real v1, 26 pages, 3-seed mean", baseline: 0.592, value: 0.657}
-    - {label: "fresh items, seed 4242, 120 items, 1 seed", baseline: 0.880, value: 0.908}
-    - {label: "general-ability check, 40 items", baseline: 0.675, value: 0.700}
+    - {label: "real v2 hard, 75 unseen-domain pages, 3-seed mean", baseline: 0.654, value: 0.695}
+    - {label: "schema-valid rate, real v2 hard, 3-seed mean", baseline: 0.751, value: 0.707}
+    - {label: "fabrication rate, real v2 hard, 3-seed mean", baseline: 0.024, value: 0.030}
+    - {label: "fresh items, seed 4242, 120 items, 1 seed", baseline: 0.970, value: 0.984}
 
 finetune:
-  checkpoint: "RJaat/gpt-oss-20b-web-extract-lora"
-  recipe: "extraction/configs/track2-grpo.yaml"
-  command: "torchrun --nproc_per_node=1 scripts/training/grpo/offline.py extraction/configs/track2-grpo.yaml"
+  checkpoint: "RJaat/nemotron-3.5-lightning-web-extract-lora"
+  recipe: "extraction/configs/nemotron-grpo.yaml"
+  command: "torchrun --nproc_per_node=2 scripts/training/grpo/offline.py extraction/configs/nemotron-grpo.yaml"
   dataset: "RJaat/web-extract-v1"
   dataset_code: "extraction/extractkit/scrape.py, extraction/extractkit/label.py, extraction/extractkit/augment_prog.py, extraction/extractkit/dedup.py, extraction/extractkit/generator.py"
   generated_with:
     - "OpenRouter: openai/gpt-oss-20b"
     - "OpenRouter: openai/gpt-oss-120b"
     - "Firecrawl: web scrape (page text only)"
-  eval_command: "python3 extraction/eval_extract.py --model unsloth/gpt-oss-20b-BF16 --adapter RJaat/gpt-oss-20b-web-extract-lora --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --max-new-tokens 2048"
+  eval_command: "python3 extraction/eval_extract.py --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --adapter RJaat/nemotron-3.5-lightning-web-extract-lora --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --no-thinking --batch 4"
   eval_data: "extraction/data/eval_real_v2.jsonl"
-  post: "https://x.com/rajeshjaat__/status/2128411963445456948"
+  post: "PLACEHOLDER_X_POST"
 
 partner:
   used: >-
-    Modal: all training and evaluation for this entry on 1x H100 (3-epoch offline GRPO,
-    rollouts, base-vs-tuned evaluation). The dataset's construction (Firecrawl scraping,
-    OpenRouter labelling, White Circle honesty scoring) is described in the ft-hf
-    writeup and is not claimed again here.
-  url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/gpt-oss.html"
+    Modal: both training and evaluation for this entry on 2x H100 (EP2 offline GRPO,
+    rollouts, base-vs-tuned evaluation). The dataset's construction is described in the
+    ft-hf writeup and is not claimed again here.
+  url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/nemotron.html"
   video: ""
 
-final_review: true
+final_review: false
 
 trajectories:
   - "https://huggingface.co/datasets/RJaat/halo-trajectories"
 builds_on: []
-writeup: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/gpt-oss.html"
+writeup: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/nemotron.html"
 
 artifacts: []
 agents:
   - {name: "OpenCode", model: "deepseek-v4-1-flash-1017 (Mistral)"}
 notes: >-
-  Second entry from the same team: same task, prompts and dataset as the ft-hf entry
-  (branch work), different model and all-new training. Rollouts are checked in
-  (extraction/data/rollouts_gptoss.jsonl), so the training command reproduces the adapter
-  without a rollout server or API key. Verified on the public Halo image: 20-step gate,
-  full 3-epoch run, and the judge eval command (transformers + PEFT) all succeed on 1x H100.
+  Third entry, same task/dataset as ft-hf and ft-gpt-oss, different model and all-new training.
+  Rollouts are checked in (extraction/data/rollouts_nemotron.jsonl) with the rewards the run
+  trained on, so the command reproduces the adapter without a rollout server. Verified on the
+  public Halo image: 20-step EP2 gate, the 3-epoch run, and the judge eval command (transformers
+  + PEFT, batched, thinking off) all succeed on H100s.
 limitations: >-
-  Attention-only LoRA leaves the MoE experts untouched (expert LoRA cannot be served by
-  vLLM). Base-model prose reasoning consumes tokens before the JSON, so very long answers
-  can still truncate. Shared dataset with our ft-hf entry; an independent annotator agrees
-  with the gold on 87.3% of leaf values, which bounds achievable F1. Three schema families
-  only; no multilingual or PDF input.
+  Attention-only LoRA adapts 6 of 52 layers; the MoE experts are untouched, which caps the
+  achievable change. Schema-validity regressed 4.4 points while F1 rose 4.1 -- the model fills
+  more fields correctly but a few outputs violate a schema detail. The family's Mamba kernels
+  are not in the public image, so evaluation runs on the slower reference path. Shared dataset
+  with our other entries; gold is from one labeller family, cross-checked by an independent
+  annotator at 87.3% leaf agreement. Three schema families only; no multilingual or PDF input.
 
-extra: {model: "unsloth/gpt-oss-20b-BF16"}
+extra: {model: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"}

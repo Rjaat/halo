@@ -18,7 +18,7 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__))))
 
 from extractkit.schemas import SCHEMAS  # noqa: E402
 from extractkit.scorer import score_item  # noqa: E402
@@ -38,6 +38,8 @@ def main() -> None:
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--temperature", type=float, default=0.7)
     ap.add_argument("--max-new-tokens", type=int, default=1024)
+    ap.add_argument("--no-thinking", action="store_true",
+                    help="render the chat template with enable_thinking=False (reasoning models)")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
@@ -58,8 +60,9 @@ def main() -> None:
         user = (f"Schema:\n{json.dumps(SCHEMAS[it['family']])}\n\n"
                 f"Page text:\n{it['source_text'][:10000]}\n\nJSON:")
         msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+        kw = {"enable_thinking": False} if args.no_thinking else {}
         prompts.append(tok.apply_chat_template(msgs, tokenize=False,
-                                               add_generation_prompt=True))
+                                               add_generation_prompt=True, **kw))
 
     report = {"model": args.model, "adapter": args.adapter or None,
               "data": args.data, "n": len(items), "seeds": {}}
