@@ -14,7 +14,7 @@ description: >-
   on two H100s. Same task and dataset as our ft-hf and ft-gpt-oss entries -- disclosed -- with
   a new model and all-new training. Field-F1 on 75 held-out pages from domains never trained
   on rises from 0.654 to 0.695 (+0.041, three seeds; every tuned seed beats every base seed)
-  and fresh-item F1 from 0.970 to 0.984, while schema-validity falls from 0.751 to 0.707 --
+  fresh-item F1 from 0.970 to 0.984, and general ability unchanged at 0.900, while schema-validity falls from 0.751 to 0.707 --
   reported rather than hidden. Two findings made the track work: the model must be rendered
   with enable_thinking=false (otherwise it spends the budget on a reasoning trace and scores
   0.013), and LoRA must be attention-only because Halo's expert targets save a
@@ -42,6 +42,7 @@ result:
     - {label: "schema-valid rate, real v2 hard, 3-seed mean", baseline: 0.751, value: 0.707}
     - {label: "fabrication rate, real v2 hard, 3-seed mean", baseline: 0.024, value: 0.030}
     - {label: "fresh items, seed 4242, 120 items, 1 seed", baseline: 0.970, value: 0.984}
+    - {label: "general-ability check, 40 items", baseline: 0.9, value: 0.9}
 
 finetune:
   checkpoint: "RJaat/nemotron-3.5-lightning-web-extract-lora"
