@@ -41,20 +41,38 @@ def main() -> None:
     ap.add_argument("--batch", type=int, default=1, help="generation batch (left-padded)")
     ap.add_argument("--no-thinking", action="store_true",
                     help="render the chat template with enable_thinking=False (reasoning models)")
+    ap.add_argument("--reasoning-strength", default="",
+                    help="Muse Glimmer reasoning level (low/medium/high); low is the trained setting")
+    ap.add_argument("--limit", type=int, default=0, help="first N items (smoke tests)")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
+    from pathlib import Path
+
     import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
     items = [json.loads(l) for l in open(args.data, encoding="utf-8")]
+    if args.limit:
+        items = items[:args.limit]
     tok = AutoTokenizer.from_pretrained(args.model)
     if args.batch > 1:
         tok.padding_side = "left"
         if tok.pad_token is None:
             tok.pad_token = tok.eos_token
-    model = AutoModelForCausalLM.from_pretrained(
-        args.model, torch_dtype=torch.bfloat16, device_map="cuda")
+    cfg = AutoConfig.from_pretrained(args.model)
+    muse = getattr(cfg, "model_type", "") == "muse_glimmer"
+    if muse:
+        # Muse Glimmer is a multimodal conditional-generation class; AutoModelForCausalLM
+        # does not register it. Text-only generation works with the full class.
+        from transformers import MuseGlimmerForConditionalGeneration
+        tok.chat_template = (Path(__file__).parent / "configs" /
+                             "muse-glimmer-low-effort.jinja").read_text()
+        model = MuseGlimmerForConditionalGeneration.from_pretrained(
+            args.model, torch_dtype=torch.bfloat16, device_map="cuda")
+    else:
+        model = AutoModelForCausalLM.from_pretrained(
+            args.model, torch_dtype=torch.bfloat16, device_map="cuda")
     if args.adapter:
         from peft import PeftModel
         model = PeftModel.from_pretrained(model, args.adapter)
@@ -66,6 +84,10 @@ def main() -> None:
                 f"Page text:\n{it['source_text'][:10000]}\n\nJSON:")
         msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
         kw = {"enable_thinking": False} if args.no_thinking else {}
+        if muse:
+            level = args.reasoning_strength or "low"
+            # both names: the pinned template reads reasoning_effort, the hub one reasoning_strength
+            kw = {"reasoning_strength": level, "reasoning_effort": level}
         prompts.append(tok.apply_chat_template(msgs, tokenize=False,
                                                add_generation_prompt=True, **kw))
 

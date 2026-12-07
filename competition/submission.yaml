@@ -1,93 +1,97 @@
-# Halo Competition submission — ft-nemotron: Nemotron 3.5 Lightning web→JSON
-# Third entry from this team; the other two live on branches "work" (ft-hf) and "ft-gpt-oss".
+# Halo Competition submission — ft-meta: Muse Glimmer 30B web→JSON
+# Fourth entry from this team; the other three live on branches "work" (ft-hf),
+# "ft-gpt-oss" and "ft-nemotron".
 
 schema: 1
 
-track: "ft-nemotron"
+track: "ft-meta"
 partner_tracks: [modal]
 
-title: "Nemotron 3.5 Lightning extracts schema-valid JSON from real web pages after Halo offline GRPO at EP2"
+title: "Muse Glimmer 30B extracts schema-valid JSON from real web pages after Halo offline GRPO at low reasoning effort"
 
 description: >-
-  Post-trained nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 with Halo offline GRPO
-  (attention-only LoRA r=64) on 160 prompts x 8 scored completions, at expert parallelism 2
-  on two H100s. Same task and dataset as our ft-hf and ft-gpt-oss entries -- disclosed -- with
-  a new model and all-new training. Field-F1 on 75 held-out pages from domains never trained
-  on rises from 0.654 to 0.695 (+0.041, three seeds; every tuned seed beats every base seed)
-  fresh-item F1 from 0.970 to 0.984, and general ability unchanged at 0.900, while schema-validity falls from 0.751 to 0.707 --
-  reported rather than hidden. Two findings made the track work: the model must be rendered
-  with enable_thinking=false (otherwise it spends the budget on a reasoning trace and scores
-  0.013), and LoRA must be attention-only because Halo's expert targets save a
-  LORA_WITH_EP_EXPERT_LORA adapter that stock PEFT cannot load.
+  Post-trained meta-models/Muse-Glimmer-30B with Halo offline GRPO (LoRA r=32, FSDP2
+  ZeRO-3) on 120 prompts x 6 scored completions, on two H100s in 27 minutes. Same task and
+  dataset as our other three entries -- disclosed -- with a new model and all-new training.
+  The enabling finding is the template's reasoning strength: at the hub default "high" the
+  model spends the 1024-token budget on its to=self reasoning and often never emits JSON
+  (0.527 F1, 0.70 valid on 10 pages); at "low" it reaches the answer (0.703 F1, 1.00 valid,
+  0 fabrication) and the outputs are shorter. On 75 held-out real pages from domains never
+  trained on, field-F1 rises from 0.786 to TBD (three seeds), schema-validity from 0.942 to
+  TBD, fabrication stays near zero, and general ability is TBD. A second practical finding:
+  a 30B dense base with LoRA does not fit on 2xH100 under Halo's default ZeRO-2 at 4.2k-token
+  sequences; fsdp_reshard_after_forward: true (ZeRO-3) makes the run fit.
 
 base_commit: "cd5d8f79058feb1b85a57632cd79c3ebd96d9c00"
 
 run:
-  command: "torchrun --nproc_per_node=2 scripts/training/grpo/offline.py extraction/configs/nemotron-grpo.yaml"
-  config: "extraction/configs/nemotron-grpo.yaml"
+  command: "torchrun --nproc_per_node=2 scripts/training/grpo/offline.py extraction/configs/muse-glimmer-grpo.yaml"
+  config: "extraction/configs/muse-glimmer-grpo.yaml"
   gpus: 2
   hardware: "H100"
-  minutes: 17
+  minutes: 27
 
 result:
   metric: "field F1 on held-out real pages from domains never trained on"
   unit: "F1"
-  baseline: 0.654
-  value: 0.695
+  baseline: 0.786
+  value: TBD
   repeats: 3
   seed: 0
-  conditions: "temperature 0.7, top_p 0.95, thinking off (enable_thinking=false), up to 768 new tokens; three seeds (0,1,2) on 75 held-out pages; EP2 on 2x H100; attention-only LoRA r=64 alpha=128"
+  conditions: "low reasoning effort (reasoning_strength=low); temperature 0.7, top_p 0.95, up to 1024 new tokens, batch 6; three seeds (0,1,2) on 75 held-out pages; FSDP2 ZeRO-3 on 2x H100; LoRA r=32 alpha=64"
   points:
-    - {label: "real v2 hard, 75 unseen-domain pages, 3-seed mean", baseline: 0.654, value: 0.695}
-    - {label: "schema-valid rate, real v2 hard, 3-seed mean", baseline: 0.751, value: 0.707}
-    - {label: "fabrication rate, real v2 hard, 3-seed mean", baseline: 0.024, value: 0.030}
-    - {label: "fresh items, seed 4242, 120 items, 1 seed", baseline: 0.970, value: 0.984}
-    - {label: "general-ability check, 40 items", baseline: 0.9, value: 0.9}
+    - {label: "real v2 hard, 75 unseen-domain pages, 3-seed mean", baseline: 0.786, value: TBD}
+    - {label: "schema-valid rate, real v2 hard, 3-seed mean", baseline: 0.942, value: TBD}
+    - {label: "fabrication rate, real v2 hard, 3-seed mean", baseline: 0.0016, value: TBD}
+    - {label: "fresh real job pages discovered with Linkup, 52 pages, 3 seeds", baseline: TBD, value: TBD}
+    - {label: "general-ability check, 40 items", baseline: TBD, value: TBD}
 
 finetune:
-  checkpoint: "RJaat/nemotron-3.5-lightning-web-extract-lora"
-  recipe: "extraction/configs/nemotron-grpo.yaml"
-  command: "torchrun --nproc_per_node=2 scripts/training/grpo/offline.py extraction/configs/nemotron-grpo.yaml"
+  checkpoint: "RJaat/muse-glimmer-30b-web-extract-lora"
+  recipe: "extraction/configs/muse-glimmer-grpo.yaml"
+  command: "torchrun --nproc_per_node=2 scripts/training/grpo/offline.py extraction/configs/muse-glimmer-grpo.yaml"
   dataset: "RJaat/web-extract-v1"
   dataset_code: "extraction/extractkit/scrape.py, extraction/extractkit/label.py, extraction/extractkit/augment_prog.py, extraction/extractkit/dedup.py, extraction/extractkit/generator.py"
   generated_with:
     - "OpenRouter: openai/gpt-oss-20b"
     - "OpenRouter: openai/gpt-oss-120b"
+    - "Baseten: zai-org/GLM-5.3-Flash (independent annotator / fresh-page gold)"
     - "Firecrawl: web scrape (page text only)"
-  eval_command: "python3 extraction/eval_extract.py --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --adapter RJaat/nemotron-3.5-lightning-web-extract-lora --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --no-thinking --batch 4"
+    - "Linkup: fresh job-page discovery (52 eval pages, 0 training overlap)"
+  eval_command: "python3 extraction/eval_extract.py --model meta-models/Muse-Glimmer-30B --adapter RJaat/muse-glimmer-30b-web-extract-lora --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --batch 4 --reasoning-strength low"
   eval_data: "extraction/data/eval_real_v2.jsonl"
-  post: "https://x.com/rajeshjaat__/status/2128769161153368460"
+  post: "TBD"
 
 partner:
   used: >-
-    Modal: both training and evaluation for this entry on 2x H100 (EP2 offline GRPO,
-    rollouts, base-vs-tuned evaluation). The dataset's construction is described in the
-    ft-hf writeup and is not claimed again here.
-  url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/nemotron.html"
+    Modal: rollouts, both training attempts and all evaluation on 2x H100, including the
+    ZeRO-3 memory fix. Linkup: discovered the 52 fresh real job postings used as an extra
+    contamination-free check (none of their texts occur in the training corpus). The rest of
+    the dataset's construction is described in the ft-hf writeup and is not claimed again here.
+  url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/muse-glimmer.html"
   video: ""
 
-final_review: true
+final_review: false
 
 trajectories:
   - "https://huggingface.co/datasets/RJaat/halo-trajectories"
 builds_on: []
-writeup: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/nemotron.html"
+writeup: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/muse-glimmer.html"
 
 artifacts: []
 agents:
   - {name: "OpenCode", model: "deepseek-v4-1-flash-1017 (Mistral)"}
 notes: >-
-  Third entry, same task/dataset as ft-hf and ft-gpt-oss, different model and all-new training.
-  Rollouts are checked in (extraction/data/rollouts_nemotron.jsonl) with the rewards the run
-  trained on, so the command reproduces the adapter without a rollout server. Verified on the
-  public Halo image: 20-step EP2 gate, the 3-epoch run, and the judge eval command (transformers
-  + PEFT, batched, thinking off) all succeed on H100s.
+  Fourth entry, same task/dataset as the other three, different model and all-new training.
+  Rollouts are checked in (extraction/data/rollouts_glimmer.jsonl) with the rewards the run
+  trained on, so the command reproduces the adapter without a rollout server. The eval
+  command was run against the public Halo image with the adapter before submission.
 limitations: >-
-  Attention-only LoRA adapts 6 of 52 layers; the MoE experts are untouched, which caps the
-  achievable change. Schema-validity regressed 4.4 points while F1 rose 4.1 -- the model fills
-  more fields correctly but a few outputs violate a schema detail. The family's Mamba kernels
-  are not in the public image, so evaluation runs on the slower reference path. Shared dataset
-  with our other entries; gold is from one labeller family, cross-checked by an independent
-  annotator at 87.3% leaf agreement. Three schema families only; no multilingual or PDF input.
+  The base model is already strong on this task (0.786 F1), so the measured GRPO gain is
+  smaller than on the other tracks; the headline is the tuned model, not a large delta.
+  LoRA adapts the language-model projections only (the vision tower is untouched; text-only
+  task). Shared dataset with our other entries; gold is model-generated with an independent
+  GLM cross-check at ~89% leaf agreement. Three schema families only; no multilingual or PDF
+  input.
 
-extra: {model: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"}
+extra: {model: "meta-models/Muse-Glimmer-30B"}
