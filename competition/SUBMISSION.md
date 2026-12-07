@@ -17,9 +17,9 @@ Fourth entry from this team; the other three live on branches `work` (ft-hf),
 | Reward | `0.4·schema_valid + 0.5·field_F1 − 0.1·fabrication` |
 | Held-out real pages | 75 pages from domains never trained on, 3 seeds |
 | Base | field-F1 **0.786** · valid 0.942 · fabrication 0.0016 |
-| Tuned | field-F1 **TBD** · valid TBD · fabrication TBD |
-| Fresh real job pages (Linkup) | base TBD → tuned TBD (52 pages, 0 training overlap) |
-| General ability | base TBD → tuned TBD (40 items) |
+| Tuned | field-F1 **0.803** · valid 0.991 · fabrication 0.0016 |
+| Fresh real job pages (Linkup) | **0.683 → 0.663** (52 pages, 0 training overlap; regression disclosed) |
+| General ability | 0.675 → 0.675 (40 items) |
 
 ## What is in this branch
 

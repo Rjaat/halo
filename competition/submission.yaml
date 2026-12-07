@@ -17,8 +17,10 @@ description: >-
   model spends the 1024-token budget on its to=self reasoning and often never emits JSON
   (0.527 F1, 0.70 valid on 10 pages); at "low" it reaches the answer (0.703 F1, 1.00 valid,
   0 fabrication) and the outputs are shorter. On 75 held-out real pages from domains never
-  trained on, field-F1 rises from 0.786 to TBD (three seeds), schema-validity from 0.942 to
-  TBD, fabrication stays near zero, and general ability is TBD. A second practical finding:
+  trained on, field-F1 rises from 0.786 to 0.803 (three seeds; all three schema families improve), schema-validity
+  from 0.942 to 0.991, fabrication stays near zero (0.0016), and general ability is unchanged
+  at 0.675. On 52 fresh Lever-hosted job pages the adapter is slightly WORSE than base
+  (0.683 -> 0.663, all three seeds) -- a new ATS template absent from training; we report it. A second practical finding:
   a 30B dense base with LoRA does not fit on 2xH100 under Halo's default ZeRO-2 at 4.2k-token
   sequences; fsdp_reshard_after_forward: true (ZeRO-3) makes the run fit.
 
@@ -35,16 +37,16 @@ result:
   metric: "field F1 on held-out real pages from domains never trained on"
   unit: "F1"
   baseline: 0.786
-  value: TBD
+  value: 0.803
   repeats: 3
   seed: 0
   conditions: "low reasoning effort (reasoning_strength=low); temperature 0.7, top_p 0.95, up to 1024 new tokens, batch 6; three seeds (0,1,2) on 75 held-out pages; FSDP2 ZeRO-3 on 2x H100; LoRA r=32 alpha=64"
   points:
-    - {label: "real v2 hard, 75 unseen-domain pages, 3-seed mean", baseline: 0.786, value: TBD}
-    - {label: "schema-valid rate, real v2 hard, 3-seed mean", baseline: 0.942, value: TBD}
-    - {label: "fabrication rate, real v2 hard, 3-seed mean", baseline: 0.0016, value: TBD}
-    - {label: "fresh real job pages discovered with Linkup, 52 pages, 3 seeds", baseline: TBD, value: TBD}
-    - {label: "general-ability check, 40 items", baseline: TBD, value: TBD}
+    - {label: "real v2 hard, 75 unseen-domain pages, 3-seed mean", baseline: 0.786, value: 0.803}
+    - {label: "schema-valid rate, real v2 hard, 3-seed mean", baseline: 0.942, value: 0.991}
+    - {label: "fabrication rate, real v2 hard, 3-seed mean", baseline: 0.0016, value: 0.0016}
+    - {label: "fresh real job pages discovered with Linkup, 52 pages, 3 seeds (regression disclosed)", baseline: 0.683, value: 0.663}
+    - {label: "general-ability check, 40 items", baseline: 0.675, value: 0.675}
 
 finetune:
   checkpoint: "RJaat/muse-glimmer-30b-web-extract-lora"
