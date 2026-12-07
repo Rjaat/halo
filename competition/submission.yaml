@@ -62,7 +62,7 @@ finetune:
     - "Linkup: fresh job-page discovery (52 eval pages, 0 training overlap)"
   eval_command: "python3 extraction/eval_extract.py --model meta-models/Muse-Glimmer-30B --adapter RJaat/muse-glimmer-30b-web-extract-lora --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --batch 4 --reasoning-strength low"
   eval_data: "extraction/data/eval_real_v2.jsonl"
-  post: "TBD"
+  post: "https://x.com/rajeshjaat__/status/2129895148654141754"
 
 partner:
   used: >-
@@ -73,7 +73,7 @@ partner:
   url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/muse-glimmer.html"
   video: ""
 
-final_review: false
+final_review: true
 
 trajectories:
   - "https://huggingface.co/datasets/RJaat/halo-trajectories"
