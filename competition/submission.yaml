@@ -1,99 +1,91 @@
-# Halo Competition submission — ft-meta: Muse Glimmer 30B web→JSON
-# Fourth entry from this team; the other three live on branches "work" (ft-hf),
-# "ft-gpt-oss" and "ft-nemotron".
+# Halo Competition submission — ft-gemma: Gemma 4 financial-metrics extraction
+# Fifth entry from this team; the other four live on "work", "ft-gpt-oss",
+# "ft-nemotron" and "ft-meta".
 
 schema: 1
 
-track: "ft-meta"
+track: "ft-gemma"
 partner_tracks: [modal]
 
-title: "Muse Glimmer 30B extracts schema-valid JSON from real web pages after Halo offline GRPO at low reasoning effort"
+title: "Gemma 4 26B-A4B extracts XBRL-verified financial metrics from earnings releases after Halo SFT"
 
 description: >-
-  Post-trained meta-models/Muse-Glimmer-30B with Halo offline GRPO (LoRA r=32, FSDP2
-  ZeRO-3) on 120 prompts x 6 scored completions, on two H100s in 27 minutes. Same task and
-  dataset as our other three entries -- disclosed -- with a new model and all-new training.
-  The enabling finding is the template's reasoning strength: at the hub default "high" the
-  model spends the 1024-token budget on its to=self reasoning and often never emits JSON
-  (0.527 F1, 0.70 valid on 10 pages); at "low" it reaches the answer (0.703 F1, 1.00 valid,
-  0 fabrication) and the outputs are shorter. On 75 held-out real pages from domains never
-  trained on, field-F1 rises from 0.786 to 0.803 (three seeds; all three schema families improve), schema-validity
-  from 0.942 to 0.991, fabrication stays near zero (0.0016), and general ability is unchanged
-  at 0.675. On 52 fresh Lever-hosted job pages the adapter is slightly WORSE than base
-  (0.683 -> 0.663, all three seeds) -- a new ATS template absent from training; we report it. A second practical finding:
-  a 30B dense base with LoRA does not fit on 2xH100 under Halo's default ZeRO-2 at 4.2k-token
-  sequences; fsdp_reshard_after_forward: true (ZeRO-3) makes the run fit.
+  Post-trained google/gemma-4-26B-A4B-it with Halo SFT (attention LoRA r=64, FSDP2 ZeRO-3)
+  on 100 earnings releases whose labels are the filings' own XBRL company facts -- no LLM
+  labels. The task is the extraction step behind earnings databases: release page ->
+  {period_end, revenue, net_income, eps_diluted, currency}, revenue and net income in USD
+  millions. Evaluated on 67 filings filed after 2026-07-31 (temporal holdout), three seeds:
+  field-F1 rises from 0.887 to 0.9055 and schema-validity from 0.905 to 1.000, with every
+  tuned seed above every base seed. GRPO was tried first and rejected: 98/100 rollout groups
+  had zero reward variance because the base already scores 0.834 -- there is no group-relative
+  signal to learn from, so the entry uses supervised training on authoritative labels.
 
 base_commit: "cd5d8f79058feb1b85a57632cd79c3ebd96d9c00"
 
 run:
-  command: "torchrun --nproc_per_node=2 scripts/training/grpo/offline.py extraction/configs/muse-glimmer-grpo.yaml"
-  config: "extraction/configs/muse-glimmer-grpo.yaml"
+  command: "torchrun --nproc_per_node=2 scripts/training/sft.py extraction/configs/gemma-fin-sft.yaml"
+  config: "extraction/configs/gemma-fin-sft.yaml"
   gpus: 2
   hardware: "H100"
-  minutes: 27
+  minutes: 2
 
 result:
-  metric: "field F1 on held-out real pages from domains never trained on"
+  metric: "field F1 on earnings releases filed after the training window"
   unit: "F1"
-  baseline: 0.786
-  value: 0.803
+  baseline: 0.887
+  value: 0.9055
   repeats: 3
   seed: 0
-  conditions: "low reasoning effort (reasoning_strength=low); temperature 0.7, top_p 0.95, up to 1024 new tokens, batch 6; three seeds (0,1,2) on 75 held-out pages; FSDP2 ZeRO-3 on 2x H100; LoRA r=32 alpha=64"
+  conditions: "67 8-K Item 2.02 earnings releases filed 2026-08-01..2026-11-30; 12k-char page window; temperature 0.7, top_p 0.95, 512 new tokens, batch 4; three seeds (0,1,2); base and adapter on the same prompts"
   points:
-    - {label: "real v2 hard, 75 unseen-domain pages, 3-seed mean", baseline: 0.786, value: 0.803}
-    - {label: "schema-valid rate, real v2 hard, 3-seed mean", baseline: 0.942, value: 0.991}
-    - {label: "fabrication rate, real v2 hard, 3-seed mean", baseline: 0.0016, value: 0.0016}
-    - {label: "fresh real job pages discovered with Linkup, 52 pages, 3 seeds (regression disclosed)", baseline: 0.683, value: 0.663}
-    - {label: "general-ability check, 40 items", baseline: 0.675, value: 0.675}
+    - {label: "field-F1, 67 fresh filings, 3-seed mean", baseline: 0.887, value: 0.9055}
+    - {label: "schema-valid rate, 3-seed mean", baseline: 0.905, value: 1.0}
+    - {label: "fabrication rate (shared heuristic; ISO date not verbatim), 3-seed mean", baseline: 0.109, value: 0.0955}
+    - {label: "train filings, all labels from XBRL (not model-generated)", baseline: 0, value: 100}
+    - {label: "eval filings, temporal holdout", baseline: 0, value: 67}
 
 finetune:
-  checkpoint: "RJaat/muse-glimmer-30b-web-extract-lora"
-  recipe: "extraction/configs/muse-glimmer-grpo.yaml"
-  command: "torchrun --nproc_per_node=2 scripts/training/grpo/offline.py extraction/configs/muse-glimmer-grpo.yaml"
-  dataset: "RJaat/web-extract-v1"
-  dataset_code: "extraction/extractkit/scrape.py, extraction/extractkit/label.py, extraction/extractkit/augment_prog.py, extraction/extractkit/dedup.py, extraction/extractkit/generator.py"
+  checkpoint: "RJaat/gemma-4-26b-a4b-financial-extract-lora"
+  recipe: "extraction/configs/gemma-fin-sft.yaml"
+  command: "torchrun --nproc_per_node=2 scripts/training/sft.py extraction/configs/gemma-fin-sft.yaml"
+  dataset: "RJaat/xbrl-earnings-extraction"
+  dataset_code: "extraction/tools/build_edgar_dataset.py"
   generated_with:
-    - "OpenRouter: openai/gpt-oss-20b"
-    - "OpenRouter: openai/gpt-oss-120b"
-    - "Baseten: zai-org/GLM-5.3-Flash (independent annotator / fresh-page gold)"
-    - "Firecrawl: web scrape (page text only)"
-    - "Linkup: fresh job-page discovery (52 eval pages, 0 training overlap)"
-  eval_command: "python3 extraction/eval_extract.py --model meta-models/Muse-Glimmer-30B --adapter RJaat/muse-glimmer-30b-web-extract-lora --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --batch 4 --reasoning-strength low"
-  eval_data: "extraction/data/eval_real_v2.jsonl"
-  post: "https://x.com/rajeshjaat__/status/2129895148654141754"
+    - "SEC EDGAR: 8-K Item 2.02 exhibits (public filings)"
+    - "SEC XBRL company facts (authoritative labels, no LLM)"
+  eval_command: "python3 extraction/eval_extract.py --model google/gemma-4-26B-A4B-it --adapter RJaat/gemma-4-26b-a4b-financial-extract-lora --data extraction/data/financial_eval.jsonl --seeds 0 1 2 --batch 4 --max-chars 12000"
+  eval_data: "extraction/data/financial_eval.jsonl"
+  post: "TBD"
 
 partner:
   used: >-
-    Modal: rollouts, both training attempts and all evaluation on 2x H100, including the
-    ZeRO-3 memory fix. Linkup: discovered the 52 fresh real job postings used as an extra
-    contamination-free check (none of their texts occur in the training corpus). The rest of
-    the dataset's construction is described in the ft-hf writeup and is not claimed again here.
-  url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/muse-glimmer.html"
+    Modal: training and evaluation on 2x H100 (SFT, and the GRPO rollout attempt that was
+    rejected for zero variance). The dataset is rebuilt from public SEC EDGAR filings and
+    XBRL facts; no paid data provider and no model-generated labels.
+  url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/gemma-fin.html"
   video: ""
 
-final_review: true
+final_review: false
 
 trajectories:
   - "https://huggingface.co/datasets/RJaat/halo-trajectories"
 builds_on: []
-writeup: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/muse-glimmer.html"
+writeup: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/gemma-fin.html"
 
 artifacts: []
 agents:
   - {name: "OpenCode", model: "deepseek-v4-1-flash-1017 (Mistral)"}
 notes: >-
-  Fourth entry, same task/dataset as the other three, different model and all-new training.
-  Rollouts are checked in (extraction/data/rollouts_glimmer.jsonl) with the rewards the run
-  trained on, so the command reproduces the adapter without a rollout server. The eval
-  command was run against the public Halo image with the adapter before submission.
+  Fifth entry, a different task from the other four. Labels are the filing's XBRL facts, so
+  there is no annotator-noise caveat; a row is kept only when all three reported figures
+  appear in the 14k-char text window the model sees. The eval command was run against the
+  public Halo image with the adapter before submission.
 limitations: >-
-  The base model is already strong on this task (0.786 F1), so the measured GRPO gain is
-  smaller than on the other tracks; the headline is the tuned model, not a large delta.
-  LoRA adapts the language-model projections only (the vision tower is untouched; text-only
-  task). Shared dataset with our other entries; gold is model-generated with an independent
-  GLM cross-check at ~89% leaf agreement. Three schema families only; no multilingual or PDF
-  input.
+  US GAAP English releases only; no IFRS and no non-GAAP reconciliation. One quarter per row
+  (the prior-year column is present and must be ignored). The supervised set is small (100
+  filings) by design, because the labels are authoritative. The base model is already strong;
+  the F1 gain is small and reported as measured. The shared fabrication heuristic counts the
+  ISO-formatted period_end as unsupported because the release writes the date in prose, so
+  0.095 overstates numeric hallucination.
 
-extra: {model: "meta-models/Muse-Glimmer-30B"}
+extra: {model: "google/gemma-4-26B-A4B-it"}

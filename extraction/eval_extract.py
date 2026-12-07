@@ -44,6 +44,7 @@ def main() -> None:
     ap.add_argument("--reasoning-strength", default="",
                     help="Muse Glimmer reasoning level (low/medium/high); low is the trained setting")
     ap.add_argument("--limit", type=int, default=0, help="first N items (smoke tests)")
+    ap.add_argument("--max-chars", type=int, default=10000, help="page-text window")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
@@ -61,8 +62,14 @@ def main() -> None:
         if tok.pad_token is None:
             tok.pad_token = tok.eos_token
     cfg = AutoConfig.from_pretrained(args.model)
-    muse = getattr(cfg, "model_type", "") == "muse_glimmer"
-    if muse:
+    mt = getattr(cfg, "model_type", "")
+    muse = mt == "muse_glimmer"
+    gemma4 = mt == "gemma4"
+    if gemma4:
+        from transformers import Gemma4ForConditionalGeneration
+        model = Gemma4ForConditionalGeneration.from_pretrained(
+            args.model, torch_dtype=torch.bfloat16, device_map="cuda")
+    elif muse:
         # Muse Glimmer is a multimodal conditional-generation class; AutoModelForCausalLM
         # does not register it. Text-only generation works with the full class.
         from transformers import MuseGlimmerForConditionalGeneration
@@ -81,7 +88,7 @@ def main() -> None:
     prompts = []
     for it in items:
         user = (f"Schema:\n{json.dumps(SCHEMAS[it['family']])}\n\n"
-                f"Page text:\n{it['source_text'][:10000]}\n\nJSON:")
+                f"Page text:\n{it['source_text'][:args.max_chars]}\n\nJSON:")
         msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
         kw = {"enable_thinking": False} if args.no_thinking else {}
         if muse:

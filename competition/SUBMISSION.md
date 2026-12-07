@@ -1,77 +1,68 @@
-# Halo Competition submission — ft-meta: Muse Glimmer 30B web→JSON
+# Halo Competition submission — ft-gemma: Gemma 4 extracts XBRL-verified financial metrics
 
-Fourth entry from this team; the other three live on branches `work` (ft-hf),
-`ft-gpt-oss`, and `ft-nemotron`.
+Fifth entry from this team; the other four live on branches `work`, `ft-gpt-oss`,
+`ft-nemotron` and `ft-meta`.
 
-**Track:** `ft-meta` · **Partner track:** Modal
-**Model:** [RJaat/muse-glimmer-30b-web-extract-lora](https://huggingface.co/RJaat/muse-glimmer-30b-web-extract-lora)
-(a LoRA adapter on `meta-models/Muse-Glimmer-30B`)
-**Data:** [RJaat/web-extract-v1](https://huggingface.co/datasets/RJaat/web-extract-v1)
-**Writeup:** https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/muse-glimmer.html
+**Track:** `ft-gemma` · **Partner track:** Modal
+**Model:** [RJaat/gemma-4-26b-a4b-financial-extract-lora](https://huggingface.co/RJaat/gemma-4-26b-a4b-financial-extract-lora)
+(a LoRA adapter on `google/gemma-4-26B-A4B-it`)
+**Data:** [RJaat/xbrl-earnings-extraction](https://huggingface.co/datasets/RJaat/xbrl-earnings-extraction)
 
-## Result
+## The task
+
+Earnings-release page → `{period_end, revenue, net_income, eps_diluted, currency}` in
+USD millions, for the quarter the release reports. This is the extraction step behind
+earnings databases and analyst tooling — real pages, real numbers, no synthetic text.
+
+## Why the labels are trustworthy
+
+The gold is not model-generated. Every value comes from the filing's own **XBRL company
+facts** (`RevenueFromContractWithCustomerExcludingAssessedTax` / `Revenues` /
+`SalesRevenueNet`, `NetIncomeLoss`, `EarningsPerShareDiluted`) for the same period, and a row
+is kept only when all three reported figures appear in the 14k-char text window the model
+sees. No annotator agreement to defend; the labels are the filing's structured data.
 
 | | |
 |---|---|
-| Task | web page → schema-valid JSON (product / job / recipe) |
-| Reward | `0.4·schema_valid + 0.5·field_F1 − 0.1·fabrication` |
-| Held-out real pages | 75 pages from domains never trained on, 3 seeds |
-| Base | field-F1 **0.786** · valid 0.942 · fabrication 0.0016 |
-| Tuned | field-F1 **0.803** · valid 0.991 · fabrication 0.0016 |
-| Fresh real job pages (Linkup) | **0.683 → 0.663** (52 pages, 0 training overlap; regression disclosed) |
-| General ability | 0.675 → 0.675 (40 items) |
+| Filings | 167 8-K Item 2.02 releases, 128 companies, filed Feb–Nov 2026 |
+| Train | 100 filings filed ≤ 2026-07-31 |
+| Eval | **67 filings filed ≥ 2026-08-01** (temporal holdout) |
+| Fields | 5 (one date, three numbers, one currency) |
 
-## What is in this branch
+## Result
 
-- `extraction/configs/muse-glimmer-grpo.yaml` — the exact training recipe
-  (LoRA r=32 on the language model, FSDP2 **ZeRO-3**, 3 epochs, lr 2e-6).
-- `extraction/configs/muse-glimmer-low-effort.jinja` — the pinned chat template whose default
-  reasoning strength is **low**.
-- `extraction/data/rollouts_glimmer.jsonl` — 120 prompts × 6 scored completions, the rewards
-  the run trained on.
-- `extraction/data/eval_real_v2.jsonl` — the held-out real-page set.
-- `extraction/data/eval_fresh_jobs.jsonl` — 52 fresh job postings discovered with Linkup;
-  none of their texts occur in the training corpus.
-- `extraction/eval_extract.py` — judge-runnable evaluation (base or adapter), with Muse Glimmer
-  loading and the low-effort template built in.
+| | Base | Tuned |
+|---|---|---|
+| field-F1, 67 fresh filings, 3 seeds | 0.887 | **0.9055** |
+| schema-valid | 0.905 | **1.000** |
+| fabrication (shared heuristic; ISO date not verbatim) | 0.109 | 0.0955 |
+
+Method: Halo SFT (`scripts/training/sft.py`), attention LoRA r=64 α=128, FSDP2 ZeRO-3,
+2×H100, 3 epochs, 118 s. GRPO was tried first and rejected: 98/100 rollout groups had zero
+reward variance because the base already scores 0.834 — there is nothing for a group-relative
+objective to learn.
 
 ## Reproduce
 
 ```bash
-# train (2× H100, ~27 min)
-torchrun --nproc_per_node=2 scripts/training/grpo/offline.py \
-    extraction/configs/muse-glimmer-grpo.yaml
+# train (2× H100, ~2 min)
+torchrun --nproc_per_node=2 scripts/training/sft.py \
+    extraction/configs/gemma-fin-sft.yaml
 
-# evaluate base and adapter on the held-out real pages
-python3 extraction/eval_extract.py --model meta-models/Muse-Glimmer-30B \
-    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --batch 4 \
-    --reasoning-strength low
-python3 extraction/eval_extract.py --model meta-models/Muse-Glimmer-30B \
-    --adapter RJaat/muse-glimmer-30b-web-extract-lora \
-    --data extraction/data/eval_real_v2.jsonl --seeds 0 1 2 --batch 4 \
-    --reasoning-strength low
+# evaluate base and adapter
+python3 extraction/eval_extract.py --model google/gemma-4-26B-A4B-it \
+    --data extraction/data/financial_eval.jsonl --seeds 0 1 2 --batch 4 --max-chars 12000
+python3 extraction/eval_extract.py --model google/gemma-4-26B-A4B-it \
+    --adapter RJaat/gemma-4-26b-a4b-financial-extract-lora \
+    --data extraction/data/financial_eval.jsonl --seeds 0 1 2 --batch 4 --max-chars 12000
 ```
 
-Rollouts are checked in, so training needs no rollout server and no API key.
-
-## Method notes
-
-1. **Reasoning effort is the switch.** At the template default `high`, the model spends the
-   1024-token budget on its `to=self` reasoning and often never emits JSON (0.527 F1,
-   0.70 valid on 10 pages). At `low`: 0.703 F1, 1.00 valid, 0 fabrication, shorter output.
-2. **ZeRO-3, not ZeRO-2.** A 60 GB bf16 base with LoRA does not fit on 2×H100 under Halo's
-   default `SHARD_GRAD_OP` at 4.2k-token sequences. `fsdp_reshard_after_forward: true`
-   completes 3 epochs in 27 min.
-3. **vLLM ignores a tokenizer `chat_template` assignment.** Pass
-   `reasoning_strength="low"` as a template kwarg in rollouts; an assignment silently renders
-   the hub template's `high` default.
+The data can be rebuilt from EDGAR with `extraction/tools/build_edgar_dataset.py` (public
+filings, public XBRL; SEC User-Agent only, no key).
 
 ## Limitations
 
-- The base model is already strong on this task (0.786 F1); the measured GRPO gain is smaller
-  than on the other tracks. The headline number is the tuned model, not a large delta.
-- LoRA adapts the language-model projections only; the vision tower is untouched (text-only
-  task).
-- Shared dataset with our other entries; gold is model-generated (gpt-oss family) with an
-  independent GLM-5.3 cross-check at ~89% leaf agreement.
-- Three schema families only; no multilingual or PDF input.
+- English-language US GAAP releases only; no IFRS, no non-GAAP reconciliation.
+- One quarter per row; the prior-year column is present and must be ignored.
+- Small supervised set (100 filings) — deliberate, because the labels are authoritative.
+- The base model is already strong; the measured gain is reported as-is, including any null.

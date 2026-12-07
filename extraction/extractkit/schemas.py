@@ -46,6 +46,18 @@ SCHEMAS: dict[str, dict] = {
             "requirements": {"type": "array", "items": {"type": "string"}},
         },
     },
+    "financial": {
+        "type": "object",
+        "required": ["period_end", "revenue", "net_income", "eps_diluted", "currency"],
+        "additionalProperties": False,
+        "properties": {
+            "period_end": {"type": "string"},
+            "revenue": {"type": "number"},
+            "net_income": {"type": "number"},
+            "eps_diluted": {"type": "number"},
+            "currency": {"type": "string", "enum": ["USD"]},
+        },
+    },
     "recipe": {
         "type": "object",
         "required": ["name", "ingredients", "steps", "time_minutes", "servings"],
