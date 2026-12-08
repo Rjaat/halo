@@ -55,7 +55,7 @@ finetune:
     - "SEC XBRL company facts (authoritative labels, no LLM)"
   eval_command: "python3 extraction/eval_extract.py --model google/gemma-4-26B-A4B-it --adapter RJaat/gemma-4-26b-a4b-financial-extract-lora --data extraction/data/financial_eval.jsonl --seeds 0 1 2 --batch 4 --max-chars 12000"
   eval_data: "extraction/data/financial_eval.jsonl"
-  post: "TBD"
+  post: "https://x.com/rajeshjaat__/status/2130147109043314986"
 
 partner:
   used: >-
@@ -65,7 +65,7 @@ partner:
   url: "https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/gemma-fin.html"
   video: ""
 
-final_review: false
+final_review: true
 
 trajectories:
   - "https://huggingface.co/datasets/RJaat/halo-trajectories"
