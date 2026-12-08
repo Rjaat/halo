@@ -75,6 +75,7 @@ the repo's stdlib toolkit — no installs, no tokens.
 - Writeup: https://rjaat-qwen3-4b-web-extract-writeup.static.hf.space/
 - Trajectories: https://huggingface.co/datasets/RJaat/halo-trajectories
 - Showcase (Lovable): https://blue-ribbon-research.lovable.app
+- Live demo (URL → JSON, L4): https://rajgadhwal99--halo-extract-demo-web.us-east.modal.run/
 - X post: https://x.com/rajeshjaat__/status/2128086016754131201
 
 **Branch holding the final code:** `work`

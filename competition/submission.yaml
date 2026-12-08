@@ -68,7 +68,8 @@ partner:
     (fabricated field values, guessing missing fields) scored 4,488 completions in
     environment halo-extraction; 173 flagged (3.9%). Lovable: hosts the public project
     showcase at https://blue-ribbon-research.lovable.app (a second, visual copy of this
-    writeup, reachable without sign-in).
+    writeup, reachable without sign-in). Live demo (URL -> JSON on Modal L4, serving this
+    entry's adapter): https://rajgadhwal99--halo-extract-demo-web.us-east.modal.run/
   url: "https://blue-ribbon-research.lovable.app"
   video: ""
 
