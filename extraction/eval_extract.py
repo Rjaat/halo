@@ -46,6 +46,9 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0, help="first N items (smoke tests)")
     ap.add_argument("--max-chars", type=int, default=10000, help="page-text window")
     ap.add_argument("--out", default="")
+    ap.add_argument("--dump", action="store_true", help="also write raw generations beside --out")
+    ap.add_argument("--system", default="", help="override the system prompt (use the one the model trained under)")
+    ap.add_argument("--system-file", default="", help="read the system prompt from a file")
     args = ap.parse_args()
 
     from pathlib import Path
@@ -56,15 +59,21 @@ def main() -> None:
     items = [json.loads(l) for l in open(args.data, encoding="utf-8")]
     if args.limit:
         items = items[:args.limit]
-    tok = AutoTokenizer.from_pretrained(args.model)
-    if args.batch > 1:
-        tok.padding_side = "left"
-        if tok.pad_token is None:
-            tok.pad_token = tok.eos_token
     cfg = AutoConfig.from_pretrained(args.model)
     mt = getattr(cfg, "model_type", "")
     muse = mt == "muse_glimmer"
     gemma4 = mt == "gemma4"
+    qwen4 = mt == "qwen4_moe"
+    if qwen4:
+        # The release root tokenizer is remote code with no template; tokenizer-compat/ is
+        # transformers' own tokenizer and the template Halo trains Qwen4 with.
+        tok = AutoTokenizer.from_pretrained(args.model, subfolder="tokenizer-compat")
+    else:
+        tok = AutoTokenizer.from_pretrained(args.model)
+    if args.batch > 1:
+        tok.padding_side = "left"
+        if tok.pad_token is None:
+            tok.pad_token = tok.eos_token
     if gemma4:
         from transformers import Gemma4ForConditionalGeneration
         model = Gemma4ForConditionalGeneration.from_pretrained(
@@ -77,6 +86,21 @@ def main() -> None:
                              "muse-glimmer-low-effort.jinja").read_text()
         model = MuseGlimmerForConditionalGeneration.from_pretrained(
             args.model, torch_dtype=torch.bfloat16, device_map="cuda")
+    elif qwen4:
+        # Text tower only (the 104 GiB composite carries a vision tower this eval never uses),
+        # with Halo's host-memory n-gram table: 65 GiB of weights on the card, the 38 GiB
+        # table paged from the checkpoint shards in host RAM. The adapter was trained on this
+        # text-only class, so it loads here rather than on the composite.
+        from transformers import Qwen4MoeForCausalLM
+
+        from halo.model_loading.finalization import finalize_loaded_model
+        from halo.models.families.qwen4_exp.forwards import apply_qwen4_exp_patches
+
+        text_cfg = cfg.get_text_config()
+        apply_qwen4_exp_patches(text_cfg)
+        model = Qwen4MoeForCausalLM.from_pretrained(
+            args.model, config=text_cfg, torch_dtype=torch.bfloat16, device_map="cuda")
+        finalize_loaded_model(model, weights_dir=args.model)
     else:
         model = AutoModelForCausalLM.from_pretrained(
             args.model, torch_dtype=torch.bfloat16, device_map="cuda")
@@ -85,11 +109,13 @@ def main() -> None:
         model = PeftModel.from_pretrained(model, args.adapter)
     model.eval()
 
+    system = (Path(args.system_file).read_text(encoding="utf-8").strip()
+              if args.system_file else (args.system or SYSTEM))
     prompts = []
     for it in items:
         user = (f"Schema:\n{json.dumps(SCHEMAS[it['family']])}\n\n"
                 f"Page text:\n{it['source_text'][:args.max_chars]}\n\nJSON:")
-        msgs = [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+        msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         kw = {"enable_thinking": False} if args.no_thinking else {}
         if muse:
             level = args.reasoning_strength or "low"
@@ -103,6 +129,7 @@ def main() -> None:
     for seed in args.seeds:
         torch.manual_seed(seed)
         results = []
+        raw = []
         for i in range(0, len(prompts), args.batch):
             chunk = prompts[i:i + args.batch]
             enc = tok(chunk, return_tensors="pt", padding=args.batch > 1,
@@ -116,6 +143,7 @@ def main() -> None:
             for text, it in zip(tok.batch_decode(new, skip_special_tokens=True),
                                 items[i:i + args.batch]):
                 results.append(score_item(text, it))
+                raw.append({"id": it.get("id"), "text": text})
             done = min(i + args.batch, len(prompts))
             if done % 10 == 0 or done == len(prompts):
                 print(f"seed {seed}: {done}/{len(prompts)}", flush=True)
@@ -126,6 +154,12 @@ def main() -> None:
             "fabrication_rate": sum(r["fabrication"] for r in results) / n,
         }
         report["seeds"][str(seed)] = agg
+        if args.dump:
+            suffix = f".seed{seed}.jsonl"
+            path = (args.out[:-5] if args.out.endswith(".json") else args.out) or "eval"
+            with open(path + suffix, "w", encoding="utf-8") as f:
+                for row in raw:
+                    f.write(json.dumps(row) + "\n")
         print(f"seed {seed}: {json.dumps(agg)}", flush=True)
 
     f1s = [v["field_f1"] for v in report["seeds"].values()]

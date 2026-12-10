@@ -1,7 +1,7 @@
-# Qwen4-35B-A3B SFT — web extraction, attention + GatedDeltaNet LoRA, one RTX PRO 6000 (96 GB).
+# Qwen4-35B-A3B SFT — financial extraction, attention + GatedDeltaNet LoRA, one RTX PRO 6000 (96 GB).
 # Text tower only: the 35B text tower in bf16 plus the 38 GiB n-gram table in host memory.
 # Based on examples/sft/qwen4/qwen4-35b-a3b-1gpu-lora.yaml.
-model_name_or_path: /home/wesee/models/qwen4-35b-a3b-bf16
+model_name_or_path: Qwen/Qwen4-35B-A3B
 text_only_model: true
 tokenizer_subfolder: tokenizer-compat
 attn_implementation: sdpa
