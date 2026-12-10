@@ -1,0 +1,52 @@
+# Track 4 (restart) — Muse Glimmer 30B, LOW reasoning effort.
+# At the template's default "high" the model writes a to=self reasoning trace and never
+# reaches the JSON inside 1024 tokens: 0.527 F1 / 0.70 valid on 10 pages. At "low":
+# 0.703 F1 / 1.00 valid / 0 fabrication. Rollouts, training and eval pin one template.
+# The family has no PEFT defaults, so the LoRA targets are a regex over the language model,
+# and the chat template is pinned (force_chat_template).
+
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
+use_liger_kernel: false
+
+chat_template: extraction/configs/muse-glimmer-low-effort.jinja
+force_chat_template: true
+
+dataset:
+- extraction/data/rollouts_glimmer.jsonl
+test_size: 0.05
+
+loss_type: grpo
+initial_min_log_prob: -0.5
+kl_beta: 0.0
+
+# ZeRO-3: reshard the 30B base after forward so 2xH100 can hold the backward pass.
+# ZeRO-2 (default) keeps full params resident and OOMs at 4.2k tokens.
+fsdp_reshard_after_forward: true
+
+use_peft: true
+# r=32 (not 64): 2xH100 is ~400 MB short at r=64 with 1024-token completions
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+num_train_epochs: 3.0
+learning_rate: 2.0e-06
+lr_scheduler_type: constant
+warmup_steps: 5
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+max_prompt_length: 3456  # promoted prompts are ~3.2k tokens; 3456 leaves headroom
+max_completion_length: 1024
+
+output_dir: extraction/checkpoints/offline-glimmer
+save_strategy: steps
+save_steps: 40
+save_total_limit: 2
+save_only_model: true
+logging_steps: 1
+report_to: []

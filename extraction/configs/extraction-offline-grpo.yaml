@@ -1,0 +1,47 @@
+# Offline GRPO — Qwen3-4B LoRA on extraction rollouts (single H100).
+# Reproduces the submitted adapter from the checked-in rollout file.
+# Launch (from the repo root):
+#   torchrun --nproc_per_node=1 scripts/training/grpo/offline.py extraction/configs/extraction-offline-grpo.yaml
+# The rollouts were produced by the script in README.md ("Rollouts") with 8
+# completions/prompt, temperature 1.0, scored by extractkit.reward
+# (0.4*schema_valid + 0.5*field_f1 - 0.1*fabrication, clipped to [0,1]).
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+attn_implementation: sdpa
+
+# --- Dataset (checked in; one row = one prompt with its scored completions) ---
+dataset:
+- extraction/data/rollouts.jsonl
+test_size: 0.05
+
+# --- Offline GRPO ---
+loss_type: grpo
+initial_min_log_prob: -0.5
+kl_beta: 0.0
+use_chunked_grpo_logprobs: true
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+# --- Training ---
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 3.0
+learning_rate: 2.0e-06
+lr_scheduler_type: constant
+warmup_steps: 5
+
+# --- Lengths ---
+max_prompt_length: 4096
+max_completion_length: 1024
+
+# --- Output ---
+output_dir: extraction/checkpoints/offline-r2
+save_strategy: "no"
+save_only_model: true
+logging_steps: 1
+report_to: []

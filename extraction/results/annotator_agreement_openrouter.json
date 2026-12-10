@@ -1,0 +1,481 @@
+{
+ "pages_in_a": 240,
+ "pages_in_b": 90,
+ "pages_compared": 90,
+ "leaf_agreement": 0.8733,
+ "exact_page_match": 0.3778,
+ "by_family": {
+  "job": {
+   "pages": 30,
+   "leaf_agreement": 0.8556,
+   "exact_page_match": 0.1667
+  },
+  "product": {
+   "pages": 30,
+   "leaf_agreement": 0.9364,
+   "exact_page_match": 0.7667
+  },
+  "recipe": {
+   "pages": 30,
+   "leaf_agreement": 0.7667,
+   "exact_page_match": 0.2
+  }
+ },
+ "disagreements": [
+  {
+   "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "\u00a351.77",
+     "b": "51.77"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "\u00a351.77",
+     "b": "51.77"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "\u00a30.00",
+     "b": "0.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/foolproof-preserving-a-guide-to-small-batch-jams-jellies-pickles-condiments-and-more-a-foolproof-guide-to-making-small-batch-jams-jellies-pickles-condiments-and-more_978/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "\u00a330.52",
+     "b": "30.52"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "\u00a330.52",
+     "b": "30.52"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "\u00a30.00",
+     "b": "0.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/reasons-to-stay-alive_959/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "\u00a326.41",
+     "b": "26.41"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "\u00a326.41",
+     "b": "26.41"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "\u00a30.00",
+     "b": "0.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/the-elephant-tree_968/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "\u00a323.82",
+     "b": "23.82"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "\u00a323.82",
+     "b": "23.82"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "\u00a30.00",
+     "b": "0.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/the-four-agreements-a-practical-guide-to-personal-freedom_970/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "\u00a317.66",
+     "b": "17.66"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "\u00a317.66",
+     "b": "17.66"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "\u00a30.00",
+     "b": "0.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/this-one-summer_947/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "\u00a319.49",
+     "b": "19.49"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "\u00a319.49",
+     "b": "19.49"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "\u00a30.00",
+     "b": "0.00"
+    }
+   ]
+  },
+  {
+   "url": "https://books.toscrape.com/catalogue/unicorn-tracks_951/index.html",
+   "family": "product",
+   "exact_match": 0.0,
+   "leaves": 11,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.specs.Price (excl. tax)",
+     "a": "\u00a318.78",
+     "b": "18.78"
+    },
+    {
+     "path": "$.specs.Price (incl. tax)",
+     "a": "\u00a318.78",
+     "b": "18.78"
+    },
+    {
+     "path": "$.specs.Tax",
+     "a": "\u00a30.00",
+     "b": "0.00"
+    }
+   ]
+  },
+  {
+   "url": "https://cookieandkate.com/chipotle-sauce/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 4,
+   "diffs": [
+    {
+     "path": "$.steps",
+     "a": "{'you can make chipotle sauce in a food processor (as shown here), with an immer",
+     "b": "{'combine all of the ingredients in a food'}"
+    }
+   ]
+  },
+  {
+   "url": "https://cookieandkate.com/creamy-basil-sauce/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 4,
+   "diffs": [
+    {
+     "path": "$.steps",
+     "a": "{'blitz garlic in a food processor.', 'blend until smooth.', 'use the sauce as d",
+     "b": "set()"
+    }
+   ]
+  },
+  {
+   "url": "https://cookieandkate.com/healthy-banana-bread-recipe/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 2,
+   "diffs": [
+    {
+     "path": "$.ingredients",
+     "a": "{'2 eggs', '1 cup (225 grams) mashed ripe bananas (about 2 \u00bd medium or 2 large b",
+     "b": "{'2 eggs', '1 cup (225 grams) mashed ripe bananas (about 2 \u00bd medium or 2 large b"
+    },
+    {
+     "path": "$.name",
+     "a": "Healthy Banana Bread!",
+     "b": "Healthy Banana Bread"
+    },
+    {
+     "path": "$.servings",
+     "a": "1",
+     "b": "10"
+    }
+   ]
+  },
+  {
+   "url": "https://cookieandkate.com/panisse/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 4,
+   "diffs": [
+    {
+     "path": "$.steps",
+     "a": "{'scrape the mixture into an oiled square baking pan, spread evenly, and let coo",
+     "b": "{'use a sharp knife to cut the panisses into fry like shapes. then fry or bake t"
+    }
+   ]
+  },
+  {
+   "url": "https://cookieandkate.com/thanksgiving-salads/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 4,
+   "diffs": [
+    {
+     "path": "$.name",
+     "a": "Favorite Green Salad with Apples, Cranberries and Pepitas",
+     "b": "17 Thanksgiving Salads"
+    }
+   ]
+  },
+  {
+   "url": "https://cookieandkate.com/vegetarian-chili-recipe/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 4,
+   "diffs": [
+    {
+     "path": "$.ingredients",
+     "a": "{'1 to 2 teaspoons sherry vinegar or red wine vinegar or lime juice, to taste', ",
+     "b": "{'1 to 2 teaspoons sherry vinegar or red wine vinegar or lime juice, to taste', "
+    }
+   ]
+  },
+  {
+   "url": "https://minimalistbaker.com/easy-fattoush-salad-1-bowl/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 3,
+   "diffs": [
+    {
+     "path": "$.ingredients",
+     "a": "{'1 (15 oz.) can chickpeas, drained and rinsed (optional)', 'extra virgin olive ",
+     "b": "{'1 (15 oz.) can chickpeas, drained and rinsed (optional)', 'extra virgin olive "
+    },
+    {
+     "path": "$.steps",
+     "a": "{'pita chips: see notes for instructions on making homemade pita chips. we like ",
+     "b": "{'best when fresh. leftovers will keep stored separately for up to 2 3 days. not"
+    }
+   ]
+  },
+  {
+   "url": "https://minimalistbaker.com/easy-vegan-corn-fritters/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 3,
+   "diffs": [
+    {
+     "path": "$.ingredients",
+     "a": "{'1 \u00bdcupscorn kernels(cut off the cob, or thawed from frozen and lightly dried /",
+     "b": "{'1/2 cup mb 1:1 gluten free flour blend (or store bought // if not gluten free,"
+    },
+    {
+     "path": "$.steps",
+     "a": "{'after 5 minutes, add the nutritional yeast, baking powder, sea salt, and garli",
+     "b": "{\"after 5 minutes, add the nutritional yeast, baking powder, sea salt, and garli"
+    }
+   ]
+  },
+  {
+   "url": "https://minimalistbaker.com/honey-almond-snack-cake/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 4,
+   "diffs": [
+    {
+     "path": "$.ingredients",
+     "a": "{'1/3 cup softened dairy free butter (we like miyoko\u2019s salted // dairy butter wo",
+     "b": "{'1 1/2 cups gluten free flour blend', '2 large eggs', '1/2 tsp almond extract',"
+    }
+   ]
+  },
+  {
+   "url": "https://minimalistbaker.com/nutella-ice-cream/",
+   "family": "recipe",
+   "exact_match": 0.0,
+   "leaves": 5,
+   "agree": 4,
+   "diffs": [
+    {
+     "path": "$.steps",
+     "a": "{'transfer the mixture to an airtight container and refrigerate for at least 1 h",
+     "b": "{'preheat your oven to 350 degrees f (176 c) and add the hazelnuts to a bare bak"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/a-team-senior-independent-ai-engineer-architect",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 7,
+   "diffs": [
+    {
+     "path": "$.location",
+     "a": "Remote | Americas, Europe, or Israel",
+     "b": "Anywhere in the World"
+    },
+    {
+     "path": "$.requirements",
+     "a": "{'staff+ engineer focused on ai', 'ai architect', 'ai engineer', 'ai researcher'",
+     "b": "{'not a fit: people without production ai experience', 'experience deploying ai "
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/a-team-senior-independent-software-developer-90-170-hr",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'senior developers who left large companies to pursue their craft with autonomy",
+     "b": "{'those preferring consistent contract work over full time roles, eager to creat"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/benzinga-product-manager-backend-systems",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{\"bachelor's degree in computer science, data science, or a related field, or eq",
+     "b": "{\"bachelor's degree in computer science, data science, or a related field, or eq"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/duckduckgo-senior-product-partnerships-manager-remote-within-usa-or-canada",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 6,
+   "diffs": [
+    {
+     "path": "$.employment_type",
+     "a": "full_time",
+     "b": "None"
+    },
+    {
+     "path": "$.requirements",
+     "a": "{'experience with consumer internet or user facing software business with an und",
+     "b": "{'significant experience leading complex product partnerships end to end \u2014 from "
+    },
+    {
+     "path": "$.salary_max",
+     "a": "284417",
+     "b": "214767"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/eversana-cloud-data-architect",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'proficiency in sql', 'implement best practices for data auditing & data qualit",
+     "b": "{'experience using work management and documentation platforms such as jira, con"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/hr-a-la-carte-senior-word-press-woocommerce-engineer",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'strong security and vulnerability management skills for wordpress/woocommerce ",
+     "b": "set()"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/nagarro-associate-principal-engineer-sap-fico-consultant",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'10+ years of experience required', 'bachelor\u2019s or master\u2019s degree in accountin",
+     "b": "{'sap fi fm (funds management) (expert)', 'sap co (expert)', '10+ years of exper"
+    }
+   ]
+  },
+  {
+   "url": "https://weworkremotely.com/remote-jobs/nagarro-principal-consultant-sap-service-delivery-manager",
+   "family": "job",
+   "exact_match": 0.0,
+   "leaves": 9,
+   "agree": 8,
+   "diffs": [
+    {
+     "path": "$.requirements",
+     "a": "{'extensive hands on techno functional sap consulting experience from sap fico m",
+     "b": "{'experience managing both onshore and offshore cross cultural teams', 'extensiv"
+    }
+   ]
+  }
+ ]
+}
