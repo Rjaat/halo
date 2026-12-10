@@ -161,7 +161,8 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
+agents:
+  - {name: "OpenCode", model: "deepseek-v4-1-flash-1017 (Mistral)"}
 notes: "Qwen4 is a composite multimodal checkpoint; this run uses the text-only class. The 38 GiB n-gram table stays in host RAM, so the evaluation needs Halo's loader, not stock transformers."
 limitations: "The gain is small (+0.0028 F1) because the base already normalizes numbers and dates under the training prompt; one 96 GB card, ~5 min to train, ~50 min per model to evaluate 3 seeds; no GRPO (a second GPU for the rollout server was not available)."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
