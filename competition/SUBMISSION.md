@@ -3,6 +3,8 @@
 Sixth entry from this team; the other five live on branches `work`, `ft-hf`, `ft-gpt-oss`,
 `ft-nemotron` and `ft-meta`.
 
+**Branch holding the final code:** `ft-qwen4`
+
 **Track:** `ft-qwen4`
 **Model:** [RJaat/qwen4-35b-a3b-financial-extract-lora](https://huggingface.co/RJaat/qwen4-35b-a3b-financial-extract-lora)
 (a LoRA adapter on [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B))
