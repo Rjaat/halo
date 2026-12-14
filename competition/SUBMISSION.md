@@ -3,6 +3,8 @@
 Fifth entry from this team; the other four live on branches `work`, `ft-gpt-oss`,
 `ft-nemotron` and `ft-meta`.
 
+**Branch holding the final code:** `ft-gemma`
+
 **Track:** `ft-gemma` · **Partner track:** Modal
 **Model:** [RJaat/gemma-4-26b-a4b-financial-extract-lora](https://huggingface.co/RJaat/gemma-4-26b-a4b-financial-extract-lora)
 (a LoRA adapter on `google/gemma-4-26B-A4B-it`)
