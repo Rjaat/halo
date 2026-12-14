@@ -3,6 +3,8 @@
 Fourth entry from this team; the other three live on branches `work` (ft-hf),
 `ft-gpt-oss`, and `ft-nemotron`.
 
+**Branch holding the final code:** `ft-meta`
+
 **Track:** `ft-meta` · **Partner track:** Modal
 **Model:** [RJaat/muse-glimmer-30b-web-extract-lora](https://huggingface.co/RJaat/muse-glimmer-30b-web-extract-lora)
 (a LoRA adapter on `meta-models/Muse-Glimmer-30B`)
