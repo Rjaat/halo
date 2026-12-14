@@ -148,7 +148,18 @@ def _make_recipe(rng: random.Random) -> dict:
             "time_minutes": time_minutes, "servings": servings}
 
 
-_MAKERS = {"product": _make_product, "job": _make_job, "recipe": _make_recipe}
+def _make_financial(rng: random.Random) -> dict:
+    ends = ["2026-03-31", "2026-06-30", "2026-09-30", "2026-12-31",
+            "2025-09-30", "2025-12-31"]
+    return {"period_end": rng.choice(ends),
+            "revenue": round(rng.uniform(500, 120000), 1),
+            "net_income": round(rng.uniform(-2000, 30000), 1),
+            "eps_diluted": round(rng.uniform(-2, 15), 2),
+            "currency": "USD"}
+
+
+_MAKERS = {"product": _make_product, "job": _make_job, "recipe": _make_recipe,
+           "financial": _make_financial}
 
 
 def _render_product(rng: random.Random, g: dict) -> str:
@@ -238,7 +249,31 @@ def _render_recipe(rng: random.Random, g: dict) -> str:
     return "\n".join(lines)
 
 
-_RENDERERS = {"product": _render_product, "job": _render_job, "recipe": _render_recipe}
+def _render_financial(rng: random.Random, g: dict) -> str:
+    import datetime
+    company = rng.choice(_BRAND)
+    d = datetime.date.fromisoformat(g["period_end"])
+    human = f"{d.strftime('%B')} {d.day}, {d.year}"
+    prior_rev = round(g["revenue"] * rng.uniform(0.75, 1.15), 1)
+    prior_ni = round(g["net_income"] * rng.uniform(0.6, 1.2), 1)
+    prior_eps = round(g["eps_diluted"] * rng.uniform(0.7, 1.2), 2)
+    def m(v: float) -> str:
+        return f"{v:,.1f}"
+    return "\n".join([
+        f"# {company} reports quarterly results", "",
+        f"{company} today announced financial results for the quarter ended {human}.", "",
+        "## Consolidated statement of operations (in millions, except per-share data)", "",
+        "| Metric | Three months ended | Prior-year quarter |",
+        "|---|---:|---:|",
+        f"| Revenue | ${m(g['revenue'])} | ${m(prior_rev)} |",
+        f"| Net income | ${m(g['net_income'])} | ${m(prior_ni)} |",
+        f"| Diluted earnings per share | ${g['eps_diluted']:.2f} | ${prior_eps:.2f} |", "",
+        f"Period end: {g['period_end']}",
+    ])
+
+
+_RENDERERS = {"product": _render_product, "job": _render_job, "recipe": _render_recipe,
+              "financial": _render_financial}
 
 
 def render_page(record: dict, family: str, rng: random.Random, noise: float = 0.5) -> str:
